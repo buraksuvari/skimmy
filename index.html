@@ -172,9 +172,9 @@ en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b>
  throw:'Throw',stone:'Stone',map:'Map',again:'Throw again',menu:'Menu',share:'Share',copied:'Copied!',best:'Best',lv:'LV',coins:'coins',next:'Next',at:'Lv',
  t0:'DAY',t1:'AFTERNOON',t2:'SUNSET',t3:'DUSK',t4:'NIGHT',t5:'DAWN',
  pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'GUARD',ch_magma:'MAGMA',
- w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
+ w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_wave:'A wave swallowed it.',w_boat:'Crashed into a boat.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
  o_rec:'NEW BEST',o_crash:'CRASH',o_sunk:'SPLASH',s_rec:n=>n+' skips, new best!',s_near:k=>'Only '+k+(k>1?' skips':' skip')+' short of your best!',s_n:n=>n+' skips',
- early:'TOO EARLY',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
+ early:'TOO EARLY',raft:'BOING!',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
  hint1:'TAP WHEN IT TOUCHES THE WATER',hint2:'QUICK TAP: LOW  ·  HOLD: HIGH',lvup:'LEVEL UP!',lvn:L=>'LEVEL '+L,newStone:'NEW STONE',newMap:'NEW MAP',
  cont:c=>'Continue · '+c+(c>1?' coins':' coin'),contNeed:c=>'Continue: '+c+' coins needed',have:c=>'You have '+c+(c===1?' coin':' coins'),
  share_t:n=>'I skipped a stone '+n+' times in Skimmy. Can you beat that?',buoy:'BEST',
@@ -184,9 +184,9 @@ tr:{skips:'sekme',how:'Taş suya değdiği an dokun. <b>Kısa dokun</b> alçak, 
  throw:'Fırlat',stone:'Taş',map:'Harita',again:'Tekrar fırlat',menu:'Menü',share:'Paylaş',copied:'Kopyalandı!',best:'Rekor',lv:'SV',coins:'coin',next:'Sonraki',at:'Sv',
  t0:'GÜNDÜZ',t1:'İKİNDİ',t2:'GÜN BATIMI',t3:'ALACAKARANLIK',t4:'GECE',t5:'GÜN DOĞUMU',
  pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'KORUMA',ch_magma:'MAGMA',
- w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
+ w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_wave:'Dalgaya yakalandın.',w_boat:'Tekneye çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
  o_rec:'REKOR',o_crash:'ÇAT',o_sunk:'BATTI',s_rec:n=>n+' sekme, yeni rekor!',s_near:k=>'Rekoru geçmeye sadece '+k+' sekme kalmıştı!',s_n:n=>n+' sekme',
- early:'ERKEN',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
+ early:'ERKEN',raft:'HOP!',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
  hint1:'SUYA DEĞDİĞİ AN DOKUN',hint2:'KISA DOKUN: ALÇAK  ·  BASILI TUT: YÜKSEK',lvup:'SEVİYE ATLADIN!',lvn:L=>'SEVİYE '+L,newStone:'YENİ TAŞ',newMap:'YENİ HARİTA',
  cont:c=>'Devam et · '+c+' coin',contNeed:c=>'Devam: '+c+' coin gerekli',have:c=>c+' coin var',
  share_t:n=>"Skimmy'de taşı "+n+" kez sektirdim. Sen kaç kez sektirebilirsin?",buoy:'REKOR',
@@ -262,6 +262,7 @@ function noise(d,f,q,v,w){
 }
 const PEN=[0,2,4,7,9],nf=i=>261.63*2**((Math.floor(i/5)*12+PEN[i%5])/12);
 const sfx={
+  boing:()=>{tone(150,.32,'sine',.3,0,3.2);tone(300,.22,'triangle',.08,.02,2.4);noise(.12,900,1,.12)},
   ding:()=>{tone(1760,.11,'triangle',.05)},
   tick:()=>{noise(.028,4200,1.4,.13);tone(2300,.022,'sine',.035)},
   plip:h=>{noise(.12,1500+h*900,2,.28);tone(560+h*300,.08,'sine',.12,0,1.9)},
@@ -374,10 +375,19 @@ function press(){
 }
 function contact(){
   if(mode==='intro'){begin();return}
+  if(mode==='play'){const rf=items.find(it=>it.k==='raft'&&it.on&&!it.used&&Math.abs(it.x-R.wx)<it.w/2+5*U);if(rf){raftBounce(rf);return}}
   if(R.auto){R.auto=false;skip('perfect');R.inv=Math.max(R.inv||0,.3);return}
   if(R.pend==='weak'){fail('early');return}
   if(R.pend){skip(R.pend);return}
   R.phase='dip';R.dipT=R.t;
+}
+function raftBounce(rf){
+  rf.used=1;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
+  R.skipT=R.t-LIFT_T();R.vy=-VP()*1.5;TR.v=0;TR.live=false;TR.done=true;   // fixed big bounce: holding adds nothing
+  count(1,R.wx);R.vx=vxFor(R.skips);R.reach=Math.max(R.reach||0,R.wx+R.vx*1.15*maxAir());R.safeT=2*VP()*1.5/G()+.15;{const lx=R.wx+R.vx*R.safeT;for(const it of items)if(it.on&&SOLID[it.k]&&it.vx&&Math.abs(it.x+it.vx*R.safeT-lx)<it.w/2+70*U){it.on=0;burst(it.x,WY-8*U,10,['#ffffff'],.7,.8,0,1)}}
+  xpAdd(5*(R.x2>0?2:1));sfx.boing();buzz(16);stopT=.04;
+  burst(R.wx,WY-4*U,14,['#c98f55','#8a5a2e','#ffffff'],1,1,0,1);ripple(R.wx,true);
+  pop(t('raft'),SX+30*U,WY-80*U,28*U,GOLD,.8,-60);
 }
 function skip(kind){
   const x=R.wx,great=kind==='perfect',iv=Math.min(1.4,.5+Math.abs(R.vy)/(900*U));
@@ -446,6 +456,14 @@ function grab(p,x,y){
 const HB={rx:6,ry:4,br:18};
 function maxAir(){const g=G(),L=LIFT(),LT=LIFT_T(),dt=1/240,hv=SKINS[S.skin].heavy?.8:1;let y=0,vy=-VP(),t=0;while(t<3){if(t<LT)vy-=L*2*(1-t/LT)*hv*dt;vy+=g*dt;y+=vy*dt;t+=dt;if(y>=0&&vy>0)break}return t}
 function vxFor(n){const x=Math.min(1,n/80),d=x*x*(3-2*x);return(260+170*d+Math.min(Math.max(0,n-80),80)*.8)*U*(SKINS[S.skin].heavy?1.12:1)}
+const SOLID={rock:1,wave:1,boat:1};
+function boxes(it){ // [x offset, half width, height above water] of each solid part
+  if(it.bx)return it.bx;
+  if(it.k==='wave')return it.bx=[[-it.w*.1,it.w*.2,it.h*.9]];
+  if(it.k==='boat')return it.bx=[[0,it.w/2,it.hh],[it.cx,it.cw/2,it.ch],[it.fx,3.5*U,it.fh]];
+  return it.bx=[[0,it.w/2,it.h]];
+}
+function hitObs(it,ox,x,y,rising){for(const b of boxes(it))if(Math.abs(ox+b[0]-x)<(rising?b[1]-6*U:b[1]+HB.rx*U)&&y>WY-b[2]-HB.ry*U)return true;return false}
 function simHop(hold,kind,free,x0){
   const inc=R.x2>0?2:1,vy0=-(kind==='good'?VG():VP());R.skips+=inc;const g=G(),L=LIFT(),LT=LIFT_T(),vx=vxFor(R.skips);R.skips-=inc;
   const dt=1/240,hv=SKINS[S.skin].heavy?.8:1;let x=x0??R.wx,y=base(),vy=vy0,t=0,col=null,ap=y;
@@ -453,7 +471,7 @@ function simHop(hold,kind,free,x0){
     if(t<hold&&t<LT)vy-=L*2*(1-t/LT)*hv*dt;
     vy+=g*dt;y+=vy*dt;x+=vx*dt;t+=dt;if(y<TOPY()){y=TOPY();if(vy<0)vy=0}if(y<ap)ap=y;
     if(!free)for(const it of items){if(!it.on)continue;
-      if(it.k==='rock'&&Math.abs(it.x-x)<(vy<0?it.w/2-6*U:it.w/2+HB.rx*U)&&y>WY-it.h-HB.ry*U){col='rock';break}
+      if(SOLID[it.k]&&hitObs(it,it.x+(it.vx||0)*t,x,y,vy<0)){col=it.k;break}
       if(it.k==='birds'){const b0=it.x+it.vx*t;for(let i=0;i<it.n;i++)if(Math.hypot(b0+i*26*U-x,it.y-(i%2)*10*U-y)<HB.br*U){col='bird';break}if(col)break}}
     if(y>=base()&&vy>0)break;
   }
@@ -462,7 +480,7 @@ function simHop(hold,kind,free,x0){
 function land(){
   R.phase='air';R.vy=0;R.pend=null;R.auto=true;
   const tf=Math.sqrt(2*Math.max(0,base()-R.y)/G()),lx=R.wx+R.vx*tf;
-  for(const it of items)if(it.on&&((it.k==='rock'&&it.x>R.wx-20*U&&it.x<lx+R.vx*.9+60*U)||(it.k==='birds'&&it.x>R.wx-60*U&&it.x<lx+R.vx*1.2+120*U))){it.on=0;burst(it.x,it.k==='rock'?WY-8*U:it.y,8,['#ffffff'],.6,.8,0,1)}
+  for(const it of items)if(it.on&&((SOLID[it.k]&&it.x+(it.w||0)/2>R.wx-20*U&&it.x-(it.w||0)/2+(it.vx||0)*(tf+.9)<lx+R.vx*.9+60*U)||(it.k==='birds'&&it.x>R.wx-60*U&&it.x<lx+R.vx*1.2+120*U))){it.on=0;burst(it.x,SOLID[it.k]?WY-8*U:it.y,8,['#ffffff'],.6,.8,0,1)}
   R.inv=tf+.45;
 }
 function useShield(){
@@ -479,7 +497,7 @@ function fail(why,it){
     return;
   }
   R.why=why;R.killer=it||null;clearChips();if(R.vx>0)R.vxSave=R.vx;
-  if(why==='rock'||why==='bird'){sfx.crash();buzz([80,30,60]);shake=RM?0:.7;flash={c:'#ffffff',a:.25};R.vx=-70*U;burst(R.wx,R.y,14,['#ffffff',col('hl')],1,1)}
+  if(why==='rock'||why==='bird'||why==='boat'||why==='wave'){sfx.crash();buzz([80,30,60]);shake=RM?0:.7;flash={c:'#ffffff',a:.25};R.vx=-70*U;burst(R.wx,R.y,14,['#ffffff',col('hl')],1,1)}
   else{sfx.sink();buzz([60,40,100]);shake=RM?0:.4}
   R.phase='sink';R.sinkT=0;R.vy=why==='rock'||why==='bird'?-220*U:0;mode='sinking';
   ripple(R.wx,true);
@@ -491,7 +509,7 @@ const contCost=()=>2**R.cont,canCont=()=>R&&mode==='over'&&S.coins>=contCost();
 function cont(){
   if(!canCont())return;
   const cost=contCost();S.coins-=cost;R.cont++;save();$('hc').textContent=S.coins;
-  for(const it of items)if((it.k==='rock'||it.k==='birds')&&it.x>R.wx-80*U&&it.x<R.wx+560*U)it.on=0;
+  for(const it of items)if((SOLID[it.k]||it.k==='birds')&&it.x>R.wx-80*U&&it.x<R.wx+(it.vx?760:560)*U)it.on=0;
   R.phase='air';R.vx=R.vxSave||260*U;R.y=WY-150*U;R.vy=0;R.skipT=-9;R.pend=null;R.auto=true;R.alpha=1;R.inv=1.6;R.trail=[];R.sinkT=0;
   mode='play';$('over').classList.add('hide');$('hud').classList.remove('ovr');chipKey='';camOff=CAM-(R.wx-SX);
   flash={c:'#ffd23f',a:.3};sfx.pow();buzz([15,30,15]);pop(t('go'),W/2,WY*.42,46*U,GOLD,1,-20);
@@ -605,7 +623,20 @@ function spawn(){
   const camX=R.wx-SX;
   while(spawnX<camX+W+200*U){
     const r=Math.random(),lv=diff(),safe=Math.max(R.reach||0,R.phase==='fly'?R.wx+R.vx*1.5*R.flyT+R.vx*1.2+220*U:0)+70*U;
-    if(R.skips>=6&&r<.1+.3*lv&&spawnX>safe){
+    if(R.skips>=8&&R.skips>=(R.nextRaft??14)&&spawnX>safe){
+      R.nextRaft=R.skips+18+Math.floor(Math.random()*18);const w=50*U;
+      items.push({k:'raft',x:spawnX+w/2,w,on:1,ph:Math.random()*TAU,used:0});
+      spawnX+=w+vxFor(R.skips+12)*.85+90*U;continue;   // keep the bounce landing zone clear
+    }
+    const pk=Math.random(),ma=()=>maxAir();
+    if(R.skips>=60&&r<.1+.3*lv&&pk<.16&&spawnX>safe+24*U*ma()*1.3){
+      const w=(92+Math.random()*18)*U;
+      items.push({k:'boat',x:spawnX+w/2,w,hh:13*U,cx:-w*.1,cw:26*U,ch:(29+Math.random()*3)*U,fx:w*.3,fh:31*U,vx:-24*U,on:1,ph:Math.random()*TAU});
+      spawnX+=w+(560-160*lv)*U;
+    }else if(R.skips>=40&&r<.1+.3*lv&&pk<.4&&spawnX>safe+95*U*ma()*1.3){
+      items.push({k:'wave',x:spawnX,w:(70+Math.random()*16)*U,h:(26+10*lv+Math.random()*6)*U,vx:-95*U,on:1,ph:Math.random()*TAU});
+      spawnX+=(600-170*lv)*U;
+    }else if(R.skips>=6&&r<.1+.3*lv&&spawnX>safe){
       const kr=Math.random();let w,h,sh;
       if(lv>.2&&kr<.22){sh='flat';w=(40+30*lv+Math.random()*10)*U;h=(10+7*lv+Math.random()*4)*U}
       else if(lv>.12&&kr<.22+.28*lv){sh='spire';w=(17+Math.random()*6)*U;h=(26+12*lv+Math.random()*5)*U}
@@ -672,17 +703,16 @@ function update(dt){
   else{camOff*=Math.exp(-dt*5);CAM=R.wx-SX+camOff}
   if(mode==='play'){
     spawn();
-    if(R.x2>0)R.x2=Math.max(0,R.x2-dt);if(R.inv>0)R.inv-=dt;
+    if(R.x2>0)R.x2=Math.max(0,R.x2-dt);if(R.inv>0)R.inv-=dt;if(R.safeT>0)R.safeT-=dt;
     for(const it of items){
-      if(it.k==='birds')it.x+=it.vx*dt;
+      if(it.vx)it.x+=it.vx*dt;
       if(!it.on||mode!=='play')continue;
-      if(it.k==='rock'){
-        const ov=Math.abs(it.x-R.wx)<(R.vy<0&&R.phase==='air'?it.w/2-6*U:it.w/2+HB.rx*U);
-        if(!R.auto&&!(R.inv>0)&&R.phase!=='fly'&&ov&&R.y>WY-it.h-HB.ry*U)fail('rock',it);
-        else if(ov&&R.phase==='air'){const gp=(WY-it.h-7*U)-R.y;if(gp<(it.gp??1e9))it.gp=gp}
-        else if(!it.nm&&R.wx>it.x+it.w/2+9*U){it.nm=1;if(it.gp!=null&&it.gp<18*U)nearMiss(it.x,WY-it.h-12*U)}
+      if(SOLID[it.k]){
+        if(!R.auto&&!(R.inv>0)&&!(R.safeT>0)&&R.phase!=='fly'&&hitObs(it,it.x,R.wx,R.y,R.vy<0&&R.phase==='air'))fail(it.k,it);
+        else if(R.phase==='air'){for(const b of boxes(it))if(Math.abs(it.x+b[0]-R.wx)<b[1]+HB.rx*U){const gp=(WY-b[2]-7*U)-R.y;if(gp<(it.gp??1e9))it.gp=gp}}
+        if(it.on&&!it.nm&&R.wx>it.x+it.w/2+9*U){it.nm=1;if(it.gp!=null&&it.gp<18*U)nearMiss(it.x,WY-(it.ch||it.h)-12*U)}
       }else if(it.k==='birds'){
-        if(R.phase!=='fly'&&!R.auto&&!(R.inv>0)){let md=1e9;for(let i=0;i<it.n;i++){const bx=it.x+i*26*U,by=it.y-(i%2)*10*U,d=Math.hypot(bx-R.wx,by-R.y);if(d<md)md=d;if(d<HB.br*U){fail('bird',it);break}}
+        if(R.phase!=='fly'&&!R.auto&&!(R.inv>0)&&!(R.safeT>0)){let md=1e9;for(let i=0;i<it.n;i++){const bx=it.x+i*26*U,by=it.y-(i%2)*10*U,d=Math.hypot(bx-R.wx,by-R.y);if(d<md)md=d;if(d<HB.br*U){fail('bird',it);break}}
           if(it.on&&mode==='play'){if(md<(it.md??1e9))it.md=md;if(!it.nm&&R.wx>it.x+it.n*26*U+12*U){it.nm=1;if(it.md<38*U)nearMiss(R.wx,R.y)}}}
       }else{
         const d=Math.hypot(it.x-R.wx,it.y-R.y);
@@ -772,6 +802,58 @@ function drawRock(it){
   ctx.fillStyle=LOC().rock||col('rk');ctx.beginPath();ctx.moveTo(px(0),py(0));for(let i=1;i<P.length;i++)ctx.lineTo(px(i),py(i));ctx.closePath();ctx.fill();
   ctx.strokeStyle=col('hl');ctx.globalAlpha=.55;ctx.lineWidth=1.6*U;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(px(1),py(1));for(let i=2;i<=Math.ceil(P.length/2);i++)ctx.lineTo(px(i),py(i));ctx.stroke();ctx.globalAlpha=1;
 }
+function shade(hex,k){if(k<=0)return hex;const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=[5,8,32];
+  return 'rgb('+Math.round(r+(t[0]-r)*k)+','+Math.round(g+(t[1]-g)*k)+','+Math.round(b+(t[2]-b)*k)+')'}
+function drawRaft(it,T){
+  const used=it.used?Math.max(0,1-(performance.now()-it.hitT)/500):0,x=it.x,w=it.w,y=WY-1.5*U+Math.sin(T*2.2+it.ph)*1.2*U+used*4*U,n=5,lw=w/n;
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(T*1.7+it.ph)*.03);
+  ctx.fillStyle='#6b4423';ctx.fillRect(-w/2,-2*U,w,5*U);
+  for(let i=0;i<n;i++){const lx=-w/2+i*lw;ctx.fillStyle=i%2?'#b7814a':'#c9925a';ctx.beginPath();ctx.roundRect(lx+.6*U,-6*U,lw-1.2*U,7*U,2.5*U);ctx.fill();
+    ctx.fillStyle='#e3b27a';ctx.fillRect(lx+1.6*U,-5.2*U,lw-3.2*U,1.2*U)}
+  ctx.strokeStyle='#4a2c14';ctx.lineWidth=1.6*U;ctx.beginPath();ctx.moveTo(-w/2+2*U,-3*U);ctx.lineTo(w/2-2*U,-3*U);ctx.stroke();
+  ctx.strokeStyle='#4a2c14';ctx.lineWidth=1.8*U;ctx.beginPath();ctx.moveTo(w*.32,-6*U);ctx.lineTo(w*.32,-26*U);ctx.stroke();
+  const fw=Math.sin(T*6+it.ph)*1.8*U;ctx.fillStyle=GOLD;ctx.beginPath();ctx.moveTo(w*.32,-26*U);ctx.quadraticCurveTo(w*.32-6*U,-24*U+fw,w*.32-13*U,-22*U+fw*1.4);ctx.quadraticCurveTo(w*.32-6*U,-20*U+fw,w*.32,-18*U);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha=.6;ctx.fillStyle=watC();ctx.fillRect(x-w/2-2*U,WY+1.2*U,w+4*U,4*U);ctx.globalAlpha=1;
+}
+function drawWave(it,T){
+  const x=it.x,w=it.w,h=it.h*(1+.04*Math.sin(T*3+it.ph)),top=WY-h;
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(x-w/2,WY+3*U);
+  ctx.quadraticCurveTo(x-w*.3,WY-h*.15,x-w*.22,WY-h*.75);ctx.quadraticCurveTo(x-w*.17,WY-h*1.06,x-w*.04,WY-h*.98);
+  ctx.quadraticCurveTo(x+w*.16,WY-h*.62,x+w/2,WY+3*U);ctx.closePath();
+  ctx.fillStyle=watC();ctx.fill();
+  const g=ctx.createLinearGradient(0,top,0,WY);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='#ffffff';ctx.lineCap='round';ctx.lineWidth=2.2*U;ctx.globalAlpha=.9;ctx.beginPath();
+  ctx.moveTo(x+w*.12,WY-h*.7);ctx.quadraticCurveTo(x-w*.06,WY-h*1.02,x-w*.17,WY-h*1.0);ctx.quadraticCurveTo(x-w*.27,WY-h*.94,x-w*.25,WY-h*.78);ctx.stroke();
+  ctx.fillStyle='#ffffff';for(let i=0;i<6;i++){const k=(T*1.6+i/6+it.ph)%1;ctx.globalAlpha=.8*(1-k);circle(x-w*.22-k*10*U+Math.sin(i*2.1)*4*U,WY-h*.98-k*9*U+Math.cos(i*1.7)*3*U,(1.6-k)*U)}
+  ctx.globalAlpha=.55;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4*U;ctx.beginPath();ctx.moveTo(x-w*.48,WY-.5*U);ctx.quadraticCurveTo(x-w*.36,WY-3*U,x-w*.28,WY-h*.3);ctx.stroke();
+  ctx.restore();ctx.globalAlpha=1;
+}
+function drawBoat(it,T,night){
+  const N=c=>shade(c,night*.5);
+  const x=it.x,w=it.w,hh=it.hh,y=WY+Math.sin(T*1.8+it.ph)*1.3*U,tilt=Math.sin(T*1.3+it.ph)*.02;
+  ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
+  // cabin
+  const cx=it.cx,cw=it.cw,ch=it.ch;
+  ctx.fillStyle=N('#f1ece2');ctx.fillRect(cx-cw/2,-ch,cw,ch-hh+2*U);
+  ctx.fillStyle=N('#2e6e8e');ctx.fillRect(cx-cw/2-2*U,-ch-3*U,cw+4*U,4*U);
+  ctx.fillStyle=night>.4?'#ffd98a':'#1d2a3a';ctx.beginPath();ctx.roundRect(cx-cw/2+4*U,-ch+5*U,8*U,7*U,1.5*U);ctx.fill();ctx.fillStyle='#1d2a3a';ctx.beginPath();ctx.roundRect(cx+1*U,-ch+5*U,8*U,7*U,1.5*U);ctx.fill();
+  // fisherman with rod
+  const fx=it.fx,fh=it.fh;ctx.fillStyle='#1b1035';
+  ctx.beginPath();ctx.arc(fx,-fh+3.2*U,3.2*U,0,TAU);ctx.fill();ctx.fillRect(fx-2.8*U,-fh+6*U,5.6*U,fh-hh-4*U);
+  ctx.fillRect(fx-3.8*U,-fh+2.2*U,7.6*U,1.6*U);
+  const bob=Math.sin(T*2.4+it.ph)*2*U;ctx.strokeStyle=N('#3a2a1a');ctx.lineWidth=1.3*U;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(fx+2*U,-fh+10*U);ctx.quadraticCurveTo(fx+16*U,-fh-6*U,fx+30*U,-fh-4*U+bob*.3);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.8*U;ctx.beginPath();ctx.moveTo(fx+30*U,-fh-4*U+bob*.3);ctx.lineTo(fx+31*U,2*U+bob);ctx.stroke();
+  // hull: bow on the left, facing you
+  ctx.beginPath();ctx.moveTo(-w/2-6*U,-hh-3*U);ctx.lineTo(w/2,-hh);ctx.lineTo(w/2-6*U,4*U);ctx.lineTo(-w/2+10*U,4*U);ctx.closePath();
+  ctx.fillStyle=N('#c0432f');ctx.fill();
+  ctx.fillStyle=N('#ffffff');ctx.beginPath();ctx.moveTo(-w/2-6*U,-hh-3*U);ctx.lineTo(w/2,-hh);ctx.lineTo(w/2-.6*U,-hh+3*U);ctx.lineTo(-w/2-3.6*U,-hh);ctx.closePath();ctx.fill();
+  ctx.fillStyle=N('#5a1f17');ctx.beginPath();ctx.moveTo(-w/2+6.5*U,-1*U);ctx.lineTo(w/2-5*U,-1*U);ctx.lineTo(w/2-6*U,4*U);ctx.lineTo(-w/2+10*U,4*U);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha=.7;ctx.fillStyle=watC();ctx.fillRect(x-w/2-4*U,WY+2*U,w+8*U,5*U);ctx.globalAlpha=1;
+  ctx.globalAlpha=.6;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3*U;ctx.beginPath();ctx.moveTo(x-w/2-6*U,WY+1*U);ctx.quadraticCurveTo(x-w/2-14*U,WY-1*U,x-w/2-22*U,WY+1.5*U);ctx.stroke();ctx.globalAlpha=1;
+}
 function drawBirds(it,T){
   ctx.fillStyle=inkC;ctx.strokeStyle=inkC;ctx.lineJoin='round';ctx.lineCap='round';
   for(let i=0;i<it.n;i++){
@@ -859,7 +941,7 @@ function draw(T){
   ctx.globalAlpha=1;
   if(R){
     ctx.save();ctx.translate(-camX,0);
-    for(const it of items)if(it.k==='rock')drawRock(it);
+    for(const it of items){if(it.k==='rock')drawRock(it);else if(it.k==='raft')drawRaft(it,T);else if(it.k==='boat')drawBoat(it,T,night);else if(it.k==='wave')drawWave(it,T)}
     if(S.bestX>0&&mode!=='menu'){const bx=S.bestX*U;if(bx-camX>-40&&bx-camX<W+40)drawBuoy(bx,T)}
     if(KID.x-camX>-120*U&&KID.x-camX<W+60*U){drawPier();drawKid()}
     ctx.restore();
