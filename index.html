@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #hud .lt i{width:10px;height:10px;border-radius:50%;background:#ffe680;box-shadow:0 0 8px 2px #ffd23f}
 #hud .sv{display:flex;align-items:center;gap:6px}
 #hud .lt{flex-direction:column;align-items:flex-start;gap:7px;padding-top:6px}#hud .r1,.mstat .r1{display:flex;align-items:center;gap:14px}
-.hj{font:12px/1 var(--D);letter-spacing:.18em;opacity:.8;min-height:12px;display:inline-block}.hj.bump{animation:bump .25s ease-out}
+.hj{min-height:10px;display:inline-flex;gap:7px;padding-left:2px;opacity:.85}#hud .lt .hj i{display:block;width:7px;height:7px;margin:0;transform:rotate(45deg);background:currentColor;border:0;border-radius:1.5px;box-shadow:none;animation:none}.hj.bump{animation:bump .25s ease-out}
 .hb{font:13px/1 var(--D);letter-spacing:.06em;opacity:.75}.hb.gold{color:#ffd23f;opacity:1;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .mstat{position:absolute;top:calc(16px + env(safe-area-inset-top));left:14px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;color:var(--ink);pointer-events:none}
 .mstat .clv{display:flex;align-items:center;gap:7px;font:17px/1 var(--D);letter-spacing:.03em}.mstat .clv u{display:block;width:44px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden}.mstat .clv u i{display:block;height:100%;width:0;background:#5fd8ff}
@@ -177,7 +177,7 @@ en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b>
  pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'TALISMAN',ch_magma:'MAGMA',
  w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_wave:'A wave swallowed it.',w_boat:'Crashed into a boat.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
  o_rec:'NEW BEST',o_crash:'CRASH',o_sunk:'SPLASH',s_rec:n=>n+' skips, new best!',s_near:k=>'Only '+k+(k>1?' skips':' skip')+' short of your best!',s_n:n=>n+' skips',
- early:'TOO EARLY',raft:'BOING!',diveTip:'↓ SWIPE: DIVE  ·  ↑ SWIPE: JUMP',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
+ early:'TOO EARLY',raft:'BOING!',diveTip:'◆ = 1 MOVE: ↓ SWIPE DIVE · ↑ SWIPE JUMP',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
  hint1:'TAP WHEN IT TOUCHES THE WATER',hint2:'QUICK TAP: LOW  ·  HOLD: HIGH',lvup:'LEVEL UP!',lvn:L=>'LEVEL '+L,newStone:'NEW STONE',newMap:'NEW MAP',
  cont:c=>'Continue · '+c+(c>1?' coins':' coin'),contNeed:c=>'Continue: '+c+' coins needed',have:c=>'You have '+c+(c===1?' coin':' coins'),
  share_t:n=>'I skipped a stone '+n+' times in Skimmy. Can you beat that?',buoy:'BEST',
@@ -189,7 +189,7 @@ tr:{skips:'sekme',how:'Taş suya değdiği an dokun. <b>Kısa dokun</b> alçak, 
  pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'TILSIM',ch_magma:'MAGMA',
  w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_wave:'Dalgaya yakalandın.',w_boat:'Tekneye çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
  o_rec:'REKOR',o_crash:'ÇAT',o_sunk:'BATTI',s_rec:n=>n+' sekme, yeni rekor!',s_near:k=>'Rekoru geçmeye sadece '+k+' sekme kalmıştı!',s_n:n=>n+' sekme',
- early:'ERKEN',raft:'HOP!',diveTip:'↓ KAYDIR: DAL  ·  ↑ KAYDIR: ZIPLA',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
+ early:'ERKEN',raft:'HOP!',diveTip:'◆ = 1 HAK: ↓ KAYDIR DAL · ↑ KAYDIR ZIPLA',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
  hint1:'SUYA DEĞDİĞİ AN DOKUN',hint2:'KISA DOKUN: ALÇAK  ·  BASILI TUT: YÜKSEK',lvup:'SEVİYE ATLADIN!',lvn:L=>'SEVİYE '+L,newStone:'YENİ TAŞ',newMap:'YENİ HARİTA',
  cont:c=>'Devam et · '+c+' coin',contNeed:c=>'Devam: '+c+' coin gerekli',have:c=>c+' coin var',
  share_t:n=>"Skimmy'de taşı "+n+" kez sektirdim. Sen kaç kez sektirebilirsin?",buoy:'REKOR',
@@ -369,7 +369,7 @@ function burst(x,y,n,cols,sp,sz,up,add){
 }
 function ripple(x,big){rips.push({x,r:8*U,a:1,w:big?2.6:1.8})}
 function judgeAt(){return R.t+Math.min(.05,(performance.now()-lastMs)/1000)*tsc}
-function hudJump(){if(!R)return;$('hj').textContent='▲'.repeat(R.jumps||0)}
+function hudJump(){if(!R)return;$('hj').innerHTML='<i></i>'.repeat(R.jumps||0)}
 /* ---------- air jump: swipe up in the air for one more lift (limited charges, earned by perfects) ---------- */
 function airJump(){
   if(!canDive()||R.vy<-VG()*.5)return false;   // only near the top or on the way down
@@ -385,7 +385,8 @@ let swipe=null;
 const canDive=()=>mode==='play'&&R&&R.phase==='air'&&!R.auto&&R.y<base()-14*U;
 function dive(){
   if(!canDive())return false;
-  R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;
+  if(!(R.jumps>0)){pop('▼ 0',SX+30*U,R.y+30*U,18*U,'#ffffff',.5,40);sfx.tick();return true}
+  R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;
   R.vy=Math.max(R.vy,VG()*2);R.dive=1;sfx.dive();buzz(8);
   return true;
 }
