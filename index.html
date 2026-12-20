@@ -262,6 +262,7 @@ function noise(d,f,q,v,w){
 }
 const PEN=[0,2,4,7,9],nf=i=>261.63*2**((Math.floor(i/5)*12+PEN[i%5])/12);
 const sfx={
+  ding:()=>{tone(1760,.11,'triangle',.05)},
   tick:()=>{noise(.028,4200,1.4,.13);tone(2300,.022,'sine',.035)},
   plip:h=>{noise(.12,1500+h*900,2,.28);tone(560+h*300,.08,'sine',.12,0,1.9)},
   perfect:(i,h)=>{sfx.plip(h);const f=nf(Math.min(i,14));tone(f,.34,'triangle',.28);tone(f*2,.18,'sine',.08)},
@@ -347,7 +348,7 @@ function kidPose(){
   return{fy,hip,sh,st,hd:{x:sh.x+Math.sin(lean)*11*s,y:sh.y-Math.cos(lean)*11*s},hand:{x:sh.x+Math.cos(a)*19*s,y:sh.y+Math.sin(a)*19*s},oh:{x:sh.x+Math.cos(b)*17*s,y:sh.y+Math.sin(b)*17*s}};
 }
 function begin(){
-  mode='play';R.y=base();R.vy=-VP();R.skipT=R.t;R.phase='air';R.pend=null;
+  mode='play';R.y=base();R.vy=-VP();R.skipT=R.t;R.phase='air';R.pend=null;TR.v=0;TR.live=false;TR.done=false;
   camOff=CAM-(R.wx-SX);
   ripple(R.wx,true);rips.push({x:R.wx,r:4*U,a:1,w:3});burst(R.wx,WY,20,['#ffffff','#ffffff',col('hl')],1.3,1.1,1);sfx.plip(0);buzz(14);
 }
@@ -380,7 +381,7 @@ function contact(){
 }
 function skip(kind){
   const x=R.wx,great=kind==='perfect',iv=Math.min(1.4,.5+Math.abs(R.vy)/(900*U));
-  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());
+  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;
   R.streak=great?R.streak+1:0;
   if(SKINS[S.skin].lava&&R.streak>=5&&!R.lava){R.lava=true;pop(t('magma'),W/2,WY*.42,30*U,'#ff6a2a',1,-20)}
   ripple(x,great);burst(x,WY,Math.round((great?12:6)*iv),['#ffffff','#ffffff',col('hl')],(great?1.1:.7)*iv,1,1);
@@ -496,7 +497,7 @@ function cont(){
 }
 function clearChips(){chipKey='';$('pw').innerHTML='';$('hn').style.color=''}
 function startRun(){
-  $('shr').classList.add('hide');applyPend();R=newRun();mode='intro';KID.t=0;KID.st='throw';CAM=KID.x+19*U-SX;camOff=0;items.length=0;parts.length=0;rips.length=0;floats.length=0;spawnX=W*1.2;down=false;
+  $('shr').classList.add('hide');applyPend();R=newRun();mode='intro';KID.t=0;KID.st='throw';CAM=KID.x+19*U-SX;camOff=0;items.length=0;parts.length=0;rips.length=0;floats.length=0;spawnX=W*1.2;down=false;TR.on=false;TR.a=0;
   setDay(0);
   $('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide','ovr');
   $('hn').textContent='0';$('hc').textContent=S.coins;hudLv();hudBest();clearChips();
@@ -569,10 +570,10 @@ function copyShare(btn){
 
 /* ---------- input ---------- */
 const readP=e=>{const p=e.pressure;return e.pointerType!=='mouse'&&p>0&&p<1&&Math.abs(p-.5)>.01?p:null};
-cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);tapFx(true);press()});
+cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);{const b=cv.getBoundingClientRect();trDown(e.clientX-b.left,e.clientY-b.top)}tapFx(true);press()});
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))tapFx(false)},true);
-cv.addEventListener('pointermove',e=>{if(down){const p=readP(e);if(p!=null)realP=p}});
-const up=()=>{down=false};
+cv.addEventListener('pointermove',e=>{if(down){const p=readP(e);if(p!=null)realP=p;if(TR.on){const b=cv.getBoundingClientRect();TR.x=e.clientX-b.left;TR.y=e.clientY-b.top}}});
+const up=()=>{down=false;TR.on=false};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 $('play').onclick=()=>{audioInit();startRun()};
@@ -637,7 +638,9 @@ function update(dt){
     if(mode==='intro'&&KID.t>=.48){R.phase='air';R.vx=640*U;R.vy=-120*U;sfx.whoosh();buzz(10);burst(R.wx,R.y,6,['#ffffff'],.5,.6,0,1)}
   }else if(R.phase==='air'){
     R.wx+=R.vx*dt;
-    const lt=R.t-R.skipT,LT=LIFT_T();if(down&&mode==='play'&&lt<LT)R.vy-=LIFT()*2*(1-lt/LT)*(realP!=null?.5+realP:1)*(SKINS[S.skin].heavy?.8:1)*dt;
+    const lt=R.t-R.skipT,LT=LIFT_T();
+    if(down&&mode==='play'&&lt<LT){R.vy-=LIFT()*2*(1-lt/LT)*(realP!=null?.5+realP:1)*(SKINS[S.skin].heavy?.8:1)*dt;if(TR.on){TR.v=Math.min(1,TR.v+2*(1-lt/LT)*dt/LT);TR.live=true}}
+    else if(down&&mode==='play'&&TR.on&&TR.live&&!TR.done&&lt>=LT){TR.done=true;TR.v=1;TR.full=performance.now();sfx.ding()}
     if(mode==='intro')R.vx=Math.max(300*U,R.vx*Math.exp(-1.08*dt));
     R.vy+=G()*(mode==='intro'?.4:1)*dt;R.y+=R.vy*dt;
     if(R.y<TOPY()){R.y=TOPY();if(R.vy<0)R.vy=0}
@@ -734,7 +737,6 @@ function drawStone(x,y,a,sc){
   sc=sc||1;const sk=SKINS[S.skin],rx=15*U*sc,ry=8.5*U*sc,sp=Math.cos(R.rot);
   const tk=Math.max(0,1-(performance.now()-tapAt)/150),q=tk*tk;
   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);
-  if(q>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.globalAlpha=a*.3*q;circle(0,0,(16+10*(1-q))*U*sc);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a}
   ctx.rotate(Math.max(-.5,Math.min(.5,R.vy/(1600*U))));if(q>0)ctx.scale(1+.22*q,1-.26*q);
   if(sk.nazar){[['#0e7c9e',1],['#38d6ff',.72],['#d8fbff',.36]].forEach(([c,k],i)=>{ctx.fillStyle=c;ell(i?sp*rx*.2*k:0,0,rx*k,ry*k);ctx.fill()})}
   else{ctx.fillStyle=sk.c;ell(0,0,rx,ry);ctx.fill();ctx.fillStyle=sk.h;ctx.globalAlpha=a*.85;ell(sp*rx*.4,-ry*.35,rx*.35,ry*.28);ctx.fill()}
@@ -868,6 +870,28 @@ function draw(T){
   }
   ctx.restore();
   if(flash.a>0){ctx.globalAlpha=flash.a;ctx.fillStyle=flash.c;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+  drawTouch();
+}
+
+/* ---------- touch ring: where you pressed + how much lift you have loaded ---------- */
+const TR={x:0,y:0,on:false,a:0,v:0,t0:-1e9,full:-1e9,done:false,live:false,last:0};
+function trDown(x,y){Object.assign(TR,{x,y,on:true,a:1,v:0,t0:performance.now(),done:false,live:false})}
+function drawTouch(){
+  const now=performance.now(),dt=Math.min(.05,(now-(TR.last||now))/1000);TR.last=now;
+  if(!(TR.on&&!TR.done))TR.a=Math.max(0,TR.a-dt/.2);
+  const age=(now-TR.t0)/1000,fl=Math.max(0,1-(now-TR.full)/360);
+  if(TR.a<=0&&fl<=0&&age>.35)return;
+  const R0=46,ent=Math.min(1,age/.12),sc=.72+.28*(1-Math.pow(1-ent,3)),r=R0*sc;
+  ctx.save();ctx.lineCap='round';
+  if(age<.32){const k=age/.32;ctx.globalAlpha=.55*(1-k);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(TR.x,TR.y,18+44*(1-Math.pow(1-k,2)),0,TAU);ctx.stroke()}
+  if(TR.a>0){
+    const A=TR.a;
+    ctx.globalAlpha=A*.35;ctx.strokeStyle='rgba(10,5,25,1)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(TR.x,TR.y,r,0,TAU);ctx.stroke();
+    ctx.globalAlpha=A*.35;ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(TR.x,TR.y,r,0,TAU);ctx.stroke();
+    if(TR.v>0){ctx.globalAlpha=A;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(TR.x,TR.y,r,-Math.PI/2,-Math.PI/2+TAU*TR.v);ctx.stroke()}
+  }
+  if(fl>0){const k=1-fl;ctx.globalAlpha=fl;ctx.strokeStyle='#ffd166';ctx.lineWidth=5*fl+1;ctx.beginPath();ctx.arc(TR.x,TR.y,R0+20*(1-Math.pow(1-k,2)),0,TAU);ctx.stroke()}
+  ctx.restore();
 }
 
 /* ---------- loop + boot ---------- */
@@ -876,7 +900,7 @@ function loop(now){const dt=Math.min(.05,Math.max(0,(now-lastMs)/1000));lastMs=n
 function start(d){load(d);layout();sndIcon();showMenu();applyLang();$('hc').textContent=S.coins;lastMs=performance.now();requestAnimationFrame(loop)}
 try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__sk={DBG,simHop,step:d=>{lastMs=performance.now();update(d)},get W(){return W},get U(){return U},get SX(){return SX},cont,get canCont(){return canCont()},get R(){return R},get mode(){return mode},get S(){return S},get items(){return items},get floats(){return floats},setDay:v=>setDay(v),press,setDown:v=>{down=v},predict,startRun};
+window.__sk={DBG,get TR(){return TR},simHop,step:d=>{lastMs=performance.now();update(d)},get W(){return W},get U(){return U},get SX(){return SX},cont,get canCont(){return canCont()},get R(){return R},get mode(){return mode},get S(){return S},get items(){return items},get floats(){return floats},setDay:v=>setDay(v),press,setDown:v=>{down=v},predict,startRun};
 }
 </script>
 <script>
