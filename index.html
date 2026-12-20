@@ -606,7 +606,11 @@ function spawn(){
   while(spawnX<camX+W+200*U){
     const r=Math.random(),lv=diff(),safe=Math.max(R.reach||0,R.phase==='fly'?R.wx+R.vx*1.5*R.flyT+R.vx*1.2+220*U:0)+70*U;
     if(R.skips>=6&&r<.1+.3*lv&&spawnX>safe){
-      items.push({k:'rock',x:spawnX,w:(22+18*lv+Math.random()*12)*U,h:(16+14*lv+Math.random()*10)*U,on:1,sd:Math.random()*9});
+      const kr=Math.random();let w,h,sh;
+      if(lv>.2&&kr<.22){sh='flat';w=(40+30*lv+Math.random()*10)*U;h=(10+7*lv+Math.random()*4)*U}
+      else if(lv>.12&&kr<.22+.28*lv){sh='spire';w=(17+Math.random()*6)*U;h=(26+12*lv+Math.random()*5)*U}
+      else{sh='peak';w=(20+18*lv+Math.random()*14)*U;h=(12+15*lv+Math.random()*12)*U}
+      items.push({k:'rock',sh,x:spawnX,w,h,on:1,sd:Math.random()*9});
       spawnX+=(520-180*lv)*U;
     }else if(R.skips>=15&&r<.18+.42*lv&&spawnX>safe){
       items.push({k:'birds',x:spawnX+W*.45,y:WY-(88+Math.random()*55)*U,n:lv>.5&&Math.random()<.5?3:2,vx:-70*U,on:1,ph:Math.random()*TAU});
@@ -761,18 +765,33 @@ function drawKid(){
 }
 function drawRock(it){
   const x=it.x,w=it.w,h=it.h;
-  ctx.fillStyle=LOC().rock||col('rk');ctx.beginPath();ctx.moveTo(x-w/2,WY+2*U);
-  ctx.lineTo(x-w*.42,WY-h*.55);ctx.lineTo(x-w*.18,WY-h);ctx.lineTo(x+w*.12,WY-h*.88);ctx.lineTo(x+w*.4,WY-h*.5);ctx.lineTo(x+w/2,WY+2*U);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=col('hl');ctx.globalAlpha=.55;ctx.lineWidth=1.6*U;ctx.beginPath();ctx.moveTo(x-w*.42,WY-h*.55);ctx.lineTo(x-w*.18,WY-h);ctx.lineTo(x+w*.12,WY-h*.88);ctx.stroke();
-  ctx.globalAlpha=.6;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4*U;ell(x,WY+1*U,w*.62,2.2*U);ctx.stroke();ctx.globalAlpha=1;
+  const P=it.sh==='spire'?[[-.5,0],[-.38,.58],[-.14,1],[.18,.93],[.34,.44],[.5,0]]
+         :it.sh==='flat'?[[-.5,0],[-.44,.5],[-.27,.95],[-.06,.72],[.13,1],[.33,.64],[.46,.3],[.5,0]]
+         :[[-.5,0],[-.42,.55],[-.18,1],[.12,.88],[.4,.5],[.5,0]];
+  const px=i=>x+P[i][0]*w,py=i=>P[i][1]?WY-P[i][1]*h:WY+2*U;
+  ctx.fillStyle=LOC().rock||col('rk');ctx.beginPath();ctx.moveTo(px(0),py(0));for(let i=1;i<P.length;i++)ctx.lineTo(px(i),py(i));ctx.closePath();ctx.fill();
+  ctx.strokeStyle=col('hl');ctx.globalAlpha=.55;ctx.lineWidth=1.6*U;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(px(1),py(1));for(let i=2;i<=Math.ceil(P.length/2);i++)ctx.lineTo(px(i),py(i));ctx.stroke();ctx.globalAlpha=1;
 }
 function drawBirds(it,T){
-  ctx.strokeStyle=inkC;ctx.fillStyle=inkC;ctx.lineWidth=2.6*U;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.fillStyle=inkC;ctx.strokeStyle=inkC;ctx.lineJoin='round';ctx.lineCap='round';
   for(let i=0;i<it.n;i++){
-    const x=it.x+i*26*U,y=it.y-(i%2)*10*U,f=Math.sin(T*10+it.ph+i)*7*U,w=12*U;
-    ctx.beginPath();ctx.moveTo(x-w,y-f);ctx.quadraticCurveTo(x-w*.45,y-6*U,x,y);ctx.quadraticCurveTo(x+w*.45,y-6*U,x+w,y-f);ctx.stroke();
-    ell(x,y+1*U,3.5*U,2.2*U);ctx.fill();
+    const ph=T*8.5+it.ph+i*1.9,fl=Math.sin(ph),fl2=Math.sin(ph-.7),x=it.x+i*26*U,y=it.y-(i%2)*10*U+fl*1.2*U,u=U;
+    // gull flying left: far wing, body, head + beak, tail, near wing (bends at the wrist)
+    const wing=(dx,k,a)=>{const A=(fl>0?14*fl:7*fl)*u*k,E=(fl2>0?7*fl2:4*fl2)*u*k,r=y-1.2*u;ctx.globalAlpha=a;ctx.beginPath();
+      ctx.moveTo(x-3*u+dx,r);
+      ctx.quadraticCurveTo(x-2*u+dx,r-E*1.1,x+1.5*u+dx,r-E);
+      ctx.quadraticCurveTo(x+5.5*u+dx,r-A*.9,x+12*u+dx,r-A+1.5*u);
+      ctx.quadraticCurveTo(x+6.5*u+dx,r-A*.55+1.2*u,x+3.8*u+dx,r-E*.45+1.4*u);
+      ctx.lineTo(x+3.5*u+dx,r+.8*u);ctx.closePath();ctx.fill()};
+    wing(2*u,.78,.4);
+    ctx.globalAlpha=1;
+    ctx.beginPath();ctx.ellipse(x,y,7.6*u,2.5*u,-.06,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(x-7.4*u,y-1.3*u,2.5*u,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x-9.4*u,y-1.9*u);ctx.lineTo(x-13*u,y-.9*u);ctx.lineTo(x-9.4*u,y-.2*u);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+5.5*u,y-1.4*u);ctx.lineTo(x+11.5*u,y-2.4*u);ctx.lineTo(x+11*u,y+1.2*u);ctx.lineTo(x+5.5*u,y+1.6*u);ctx.closePath();ctx.fill();
+    wing(0,1,1);
   }
+  ctx.globalAlpha=1;
 }
 function xpGem(x,y,r,rot,glow){
   ctx.save();ctx.translate(x,y);ctx.rotate(rot);
