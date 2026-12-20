@@ -372,10 +372,11 @@ function judgeAt(){return R.t+Math.min(.05,(performance.now()-lastMs)/1000)*tsc}
 function hudJump(){if(!R)return;$('hj').innerHTML='<i></i>'.repeat(R.jumps||0)}
 /* ---------- air jump: swipe up in the air for one more lift (limited charges, earned by perfects) ---------- */
 function airJump(){
-  if(!canDive()||R.vy<-VG()*.5)return false;   // only near the top or on the way down
+  if(!(mode==='play'&&R&&!R.auto&&(R.phase==='air'||R.phase==='dip')))return false;
   if(!(R.jumps>0)){pop('▲ 0',SX+30*U,R.y-30*U,18*U,'#ffffff',.5,-40);sfx.tick();return true}
   R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;R.vkT=.2;
-  R.vy=Math.min(R.vy,-VG()*1.15);R.dive=0;sfx.jump();buzz(10);
+  if(R.phase==='dip'){R.phase='air';R.y=base()}
+  R.vy=Math.min(R.vy-VG()*.35,-VG()*1.15);R.dive=0;sfx.jump();buzz(10);
   burst(R.wx,R.y+8*U,9,['#ffffff',col('hl')],.6,.7,0,1);rips.push({x:R.wx,r:4*U,a:.8,w:1.6,sp:1.2});
   return true;
 }
@@ -624,9 +625,9 @@ function copyShare(btn){
 const readP=e=>{const p=e.pressure;return e.pointerType!=='mouse'&&p>0&&p<1&&Math.abs(p-.5)>.01?p:null};
 cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);{const b=cv.getBoundingClientRect();trDown(e.clientX-b.left,e.clientY-b.top)}tapFx(true);
   const early=mode==='play'&&R&&R.phase==='air'&&!R.pend&&!R.auto&&R.vy>=0&&predict()>GWn()+.06;
-  swipe={x:e.clientX,y:e.clientY,def:early,dived:false};if(!early)press()});
+  swipe={x:e.clientX,y:e.clientY,t0:performance.now(),def:early,dived:false};if(!early)press()});
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))tapFx(false)},true);
-cv.addEventListener('pointermove',e=>{if(down&&swipe&&!swipe.dived){const dy=e.clientY-swipe.y,dx=Math.abs(e.clientX-swipe.x);if(dy>38&&dy>dx*1.4&&dive()){swipe.dived=true;swipe.def=false}else if(-dy>38&&-dy>dx*1.4&&airJump()){swipe.dived=true;swipe.def=false}}if(down){const p=readP(e);if(p!=null)realP=p;if(TR.on){const b=cv.getBoundingClientRect();TR.x=e.clientX-b.left;TR.y=e.clientY-b.top}}});
+cv.addEventListener('pointermove',e=>{if(down&&swipe&&!swipe.dived){const dy=e.clientY-swipe.y,dx=Math.abs(e.clientX-swipe.x),ms=performance.now()-swipe.t0,far=d=>d>34||(d>20&&ms<170);if(far(dy)&&dy>dx*1.3&&dive()){swipe.dived=true;swipe.def=false}else if(far(-dy)&&-dy>dx*1.3&&airJump()){swipe.dived=true;swipe.def=false}}if(down){const p=readP(e);if(p!=null)realP=p;if(TR.on){const b=cv.getBoundingClientRect();TR.x=e.clientX-b.left;TR.y=e.clientY-b.top}}});
 const up=()=>{down=false;TR.on=false;if(swipe&&swipe.def&&mode==='play'&&R&&R.phase==='air'&&!R.pend)earlyTap();swipe=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
