@@ -302,11 +302,18 @@ function ambTick(){
   if(t>amb.nk){amb.nk=t+.7+Math.random()*1.1;if(nite>.3)for(let i=0;i<3;i++)tone(4500,.035,'sine',.018*nite,i*.06)}
 }
 document.addEventListener('visibilitychange',()=>{if(!ac)return;try{(document.hidden?ac.suspend():ac.resume()).catch(()=>{})}catch(e){}});
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function buzz(p){const N=window.SkimmyNative;if(N){try{hapN(N,p)}catch(e){}return}try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function hapN(N,p){ // installed app: map vibration patterns to the iPhone Taptic Engine
+  if(!Array.isArray(p)){N.impact(p<=10?'light':p<=16?'medium':'heavy');return}
+  if(p.length>=5){N.notify('success');return}
+  if(p[0]>=60){N.impact('heavy');setTimeout(()=>N.impact('heavy'),120);return}
+  const on=p.filter((v,i)=>i%2===0).reduce((a,b)=>a+b,0);
+  N.impact(on>=40?'medium':'light');setTimeout(()=>N.impact('light'),p[0]+(p[1]||40));
+}
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let hapL=null,hapI=null,tapAt=-1e9;
 function hapIOS(){ // native switch haptic; Apple disabled this for web pages in iOS 26.5, so it only helps on older iPhones
-  if(!IOS)return;
+  if(!IOS||window.SkimmyNative)return;
   try{if(!hapL){hapL=document.createElement('label');hapI=document.createElement('input');hapI.type='checkbox';hapI.setAttribute('switch','');hapI.tabIndex=-1;
     hapL.setAttribute('aria-hidden','true');hapL.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';
     hapL.appendChild(hapI);document.body.appendChild(hapL)}
