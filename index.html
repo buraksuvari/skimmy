@@ -262,6 +262,7 @@ function noise(d,f,q,v,w){
 }
 const PEN=[0,2,4,7,9],nf=i=>261.63*2**((Math.floor(i/5)*12+PEN[i%5])/12);
 const sfx={
+  tick:()=>{noise(.028,4200,1.4,.13);tone(2300,.022,'sine',.035)},
   plip:h=>{noise(.12,1500+h*900,2,.28);tone(560+h*300,.08,'sine',.12,0,1.9)},
   perfect:(i,h)=>{sfx.plip(h);const f=nf(Math.min(i,14));tone(f,.34,'triangle',.28);tone(f*2,.18,'sine',.08)},
   good:h=>{sfx.plip(h);tone(nf(0)*.75,.18,'triangle',.14)},
@@ -302,6 +303,19 @@ function ambTick(){
 }
 document.addEventListener('visibilitychange',()=>{if(!ac)return;try{(document.hidden?ac.suspend():ac.resume()).catch(()=>{})}catch(e){}});
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let hapL=null,hapI=null,tapAt=-1e9;
+function hapIOS(){ // native switch haptic; Apple disabled this for web pages in iOS 26.5, so it only helps on older iPhones
+  if(!IOS)return;
+  try{if(!hapL){hapL=document.createElement('label');hapI=document.createElement('input');hapI.type='checkbox';hapI.setAttribute('switch','');hapI.tabIndex=-1;
+    hapL.setAttribute('aria-hidden','true');hapL.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none';
+    hapL.appendChild(hapI);document.body.appendChild(hapL)}
+  hapL.click();hapI.blur()}catch(e){}
+}
+function tapFx(stone){
+  if(stone)tapAt=performance.now();
+  sfx.tick();buzz(9);hapIOS();
+}
 const SND_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function sndIcon(){$('snd').innerHTML=S.sound?SND_ON:SND_OFF;$('snd').setAttribute('aria-pressed',S.sound)}
@@ -548,7 +562,8 @@ function copyShare(btn){
 
 /* ---------- input ---------- */
 const readP=e=>{const p=e.pressure;return e.pointerType!=='mouse'&&p>0&&p<1&&Math.abs(p-.5)>.01?p:null};
-cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);press()});
+cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);tapFx(true);press()});
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))tapFx(false)},true);
 cv.addEventListener('pointermove',e=>{if(down){const p=readP(e);if(p!=null)realP=p}});
 const up=()=>{down=false};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);
@@ -571,7 +586,7 @@ $('over').addEventListener('pointerdown',e=>{
 });
 addEventListener('keydown',e=>{
   if(e.code!=='Space'||e.repeat)return;
-  if(mode==='play'||mode==='intro'){e.preventDefault();audioInit();down=true;realP=null;press()}
+  if(mode==='play'||mode==='intro'){e.preventDefault();audioInit();down=true;realP=null;tapFx(true);press()}
   else if(mode==='over'&&!canCont()&&$('shr').classList.contains('hide')&&performance.now()-shown>450){e.preventDefault();audioInit();startRun()}
 });
 addEventListener('keyup',e=>{if(e.code==='Space')down=false});
@@ -710,7 +725,10 @@ function drawBuoy(x,T){
 }
 function drawStone(x,y,a,sc){
   sc=sc||1;const sk=SKINS[S.skin],rx=15*U*sc,ry=8.5*U*sc,sp=Math.cos(R.rot);
-  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(Math.max(-.5,Math.min(.5,R.vy/(1600*U))));
+  const tk=Math.max(0,1-(performance.now()-tapAt)/150),q=tk*tk;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);
+  if(q>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ffffff';ctx.globalAlpha=a*.3*q;circle(0,0,(16+10*(1-q))*U*sc);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a}
+  ctx.rotate(Math.max(-.5,Math.min(.5,R.vy/(1600*U))));if(q>0)ctx.scale(1+.22*q,1-.26*q);
   if(sk.nazar){[['#0e7c9e',1],['#38d6ff',.72],['#d8fbff',.36]].forEach(([c,k],i)=>{ctx.fillStyle=c;ell(i?sp*rx*.2*k:0,0,rx*k,ry*k);ctx.fill()})}
   else{ctx.fillStyle=sk.c;ell(0,0,rx,ry);ctx.fill();ctx.fillStyle=sk.h;ctx.globalAlpha=a*.85;ell(sp*rx*.4,-ry*.35,rx*.35,ry*.28);ctx.fill()}
   ctx.globalAlpha=a;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.4*U;ell(0,0,rx,ry);ctx.stroke();
