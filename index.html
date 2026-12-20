@@ -266,7 +266,7 @@ function noise(d,f,q,v,w){
 }
 const PEN=[0,2,4,7,9],nf=i=>261.63*2**((Math.floor(i/5)*12+PEN[i%5])/12);
 const sfx={
-  jump:()=>{tone(360,.22,'sine',.1,0,2.6);noise(.14,2600,.8,.1)},
+  jump:()=>{tone(300,.2,'sine',.09,0,2.8);noise(.16,2200,.8,.12)},
   dive:()=>{tone(820,.2,'sine',.09,0,.35);noise(.16,2200,.8,.12)},
   boing:()=>{tone(150,.32,'sine',.3,0,3.2);tone(300,.22,'triangle',.08,.02,2.4);noise(.12,900,1,.12)},
   ding:()=>{tone(1760,.11,'triangle',.05)},
@@ -372,12 +372,11 @@ function judgeAt(){return R.t+Math.min(.05,(performance.now()-lastMs)/1000)*tsc}
 function hudJump(){if(!R)return;$('hj').innerHTML='<i></i>'.repeat(R.jumps||0)}
 /* ---------- air jump: swipe up in the air for one more lift (limited charges, earned by perfects) ---------- */
 function airJump(){
-  if(!(mode==='play'&&R&&!R.auto&&(R.phase==='air'||R.phase==='dip')))return false;
+  if(!(mode==='play'&&R&&!R.auto&&R.phase==='air'&&R.y<base()-6*U))return false;
   if(!(R.jumps>0)){pop('▲ 0',SX+30*U,R.y-30*U,18*U,'#ffffff',.5,-40);sfx.tick();return true}
   R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;R.vkT=.2;
-  if(R.phase==='dip'){R.phase='air';R.y=base()}
-  R.vy=Math.min(R.vy-VG()*.35,-VG()*1.15);R.dive=0;sfx.jump();buzz(10);
-  burst(R.wx,R.y+8*U,9,['#ffffff',col('hl')],.6,.7,0,1);rips.push({x:R.wx,r:4*U,a:.8,w:1.6,sp:1.2});
+  R.vy=Math.min(R.vy,-VG()*2);R.dive=0;R.rise=1;sfx.jump();buzz(10);
+  burst(R.wx,R.y+10*U,8,['#ffffff'],.5,.6,0,1);
   return true;
 }
 function earlyTap(){R.pend='weak';pop(t('early'),SX+30*U,WY-70*U,24*U,'#ffffff',.6,-50)}
@@ -386,6 +385,7 @@ let swipe=null;
 const canDive=()=>mode==='play'&&R&&R.phase==='air'&&!R.auto&&R.y<base()-14*U;
 function dive(){
   if(!canDive())return false;
+  R.rise=0;
   if(!(R.jumps>0)){pop('▼ 0',SX+30*U,R.y+30*U,18*U,'#ffffff',.5,40);sfx.tick();return true}
   R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;R.vkT=.2;
   R.vy=Math.max(R.vy,VG()*2);R.dive=1;sfx.dive();buzz(8);
@@ -411,7 +411,7 @@ function contact(){
   R.phase='dip';R.dipT=R.t;
 }
 function raftBounce(rf){
-  rf.used=1;R.dive=0;R.vkT=1;R.vk=1;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
+  rf.used=1;R.dive=0;R.rise=0;R.vkT=1;R.vk=1;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
   const v=(VP()+LIFT()*LIFT_T())*1.12;   // stronger than a fully held skip: the biggest jump in the game
   R.skipT=R.t-LIFT_T();R.vy=-v;TR.v=0;TR.live=false;TR.done=true;
   let sy=base(),svy=-v,air=0;const g=G();while(air<4){svy+=g*(Math.abs(svy)<330*U?.3:1)/240;sy+=svy/240;if(sy<TOPY()){sy=TOPY();if(svy<0)svy=0}air+=1/240;if(sy>=base()&&svy>0)break}
@@ -422,7 +422,7 @@ function raftBounce(rf){
 }
 function skip(kind){
   const x=R.wx,great=kind==='perfect',iv=Math.min(1.4,.5+Math.abs(R.vy)/(900*U));
-  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;R.dive=0;R.vkT=1;
+  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;R.dive=0;R.rise=0;R.vkT=1;
   R.streak=great?R.streak+1:0;
   if(SKINS[S.skin].lava&&R.streak>=5&&!R.lava){R.lava=true;pop(t('magma'),W/2,WY*.42,30*U,'#ff6a2a',1,-20)}
   ripple(x,great);burst(x,WY,Math.round((great?12:6)*iv),['#ffffff','#ffffff',col('hl')],(great?1.1:.7)*iv,1,1);
@@ -1056,6 +1056,8 @@ function draw(T){
       for(let i=1;i<n;i++){const k=i/n;ctx.globalAlpha=k*.32*R.alpha;ctx.lineWidth=4*U*k;ctx.beginPath();ctx.moveTo(tr[i-1].x-camX,tr[i-1].y);ctx.lineTo(tr[i].x-camX,tr[i].y);ctx.stroke()}
       ctx.globalAlpha=1;
     }
+    if(R.rise&&R.phase==='air'&&R.vy<-80*U){ctx.strokeStyle=inkC;ctx.lineCap='round';ctx.lineWidth=1.6*U;
+      for(let i=-1;i<=1;i++){ctx.globalAlpha=.45-.1*Math.abs(i);ctx.beginPath();ctx.moveTo(px+i*7*U,R.y+14*U);ctx.lineTo(px+i*7*U,R.y+(30+8*(1-Math.abs(i)))*U);ctx.stroke()}ctx.globalAlpha=1}
     if(R.dive&&R.phase==='air'&&R.vy>0){ctx.strokeStyle=inkC;ctx.lineCap='round';ctx.lineWidth=1.6*U;
       for(let i=-1;i<=1;i++){ctx.globalAlpha=.45-.1*Math.abs(i);ctx.beginPath();ctx.moveTo(px+i*7*U,R.y-14*U);ctx.lineTo(px+i*7*U,R.y-(30+8*(1-Math.abs(i)))*U);ctx.stroke()}ctx.globalAlpha=1}
     if(R.phase==='fly'){
