@@ -157,7 +157,7 @@ const SKINS=[
   {en:'Classic',tr:'Klasik',c:'#6b7085',h:'#b3b9cc',lvl:1,den:'Balanced: no pros, no cons',dtr:'Dengeli: artısı da eksisi de yok'},
   {en:'Pumice',tr:'Ponza',c:'#b9ae9a',h:'#efe7d6',lvl:5,lift:1.25,pw:.85,fx:'pores',den:'Light: jumps higher, timing tighter',dtr:'Hafif: yükseğe çıkar, zamanlama zor'},
   {en:'Obsidian',tr:'Obsidyen',c:'#15131f',h:'#9a8cff',lvl:9,lift:.8,spd:1.12,pw:1.2,gw:1.1,fx:'gloss',den:'Heavy: low and fast, timing easier',dtr:'Ağır: alçak ve hızlı, zamanlama kolay'},
-  {en:'Guardian',tr:'Koruyucu',c:'#0e7c9e',h:'#d8fbff',lvl:14,nazar:1,den:'Forgives your first bird hit',dtr:'İlk kuş çarpmasını affeder'},
+  {en:'Talisman',tr:'Tılsım',c:'#0e7c9e',h:'#d8fbff',lvl:14,nazar:1,den:'Forgives your first bird hit',dtr:'İlk kuş çarpmasını affeder'},
   {en:'Gold',tr:'Altın',c:'#e2a920',h:'#fff1a6',lvl:21,gold:1,fx:'shine',den:'More coins, crystals give 2× XP',dtr:'Daha çok para, kristaller 2 kat XP'},
   {en:'Magma',tr:'Magma',c:'#3a1712',h:'#ff8a3a',lvl:28,lava:1,fx:'cracks',den:'5 perfects in a row melt a rock',dtr:'5 mükemmel üst üste kayayı eritir'}];
 const skLift=()=>SKINS[S.skin].lift||1;
@@ -173,7 +173,7 @@ const I18N={
 en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b> skips low, <b>hold</b> skips high.',
  throw:'Throw',stone:'Stone',map:'Map',again:'Throw again',menu:'Menu',share:'Share',copied:'Copied!',best:'Best',lv:'LV',coins:'coins',next:'Next',at:'Lv',
  t0:'DAY',t1:'AFTERNOON',t2:'SUNSET',t3:'DUSK',t4:'NIGHT',t5:'DAWN',
- pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'GUARD',ch_magma:'MAGMA',
+ pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'TALISMAN',ch_magma:'MAGMA',
  w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_wave:'A wave swallowed it.',w_boat:'Crashed into a boat.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
  o_rec:'NEW BEST',o_crash:'CRASH',o_sunk:'SPLASH',s_rec:n=>n+' skips, new best!',s_near:k=>'Only '+k+(k>1?' skips':' skip')+' short of your best!',s_n:n=>n+' skips',
  early:'TOO EARLY',raft:'BOING!',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
@@ -185,7 +185,7 @@ en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b>
 tr:{skips:'sekme',how:'Taş suya değdiği an dokun. <b>Kısa dokun</b> alçak, <b>basılı tut</b> yüksek seker.',
  throw:'Fırlat',stone:'Taş',map:'Harita',again:'Tekrar fırlat',menu:'Menü',share:'Paylaş',copied:'Kopyalandı!',best:'Rekor',lv:'SV',coins:'coin',next:'Sonraki',at:'Sv',
  t0:'GÜNDÜZ',t1:'İKİNDİ',t2:'GÜN BATIMI',t3:'ALACAKARANLIK',t4:'GECE',t5:'GÜN DOĞUMU',
- pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'KORUMA',ch_magma:'MAGMA',
+ pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'TILSIM',ch_magma:'MAGMA',
  w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_wave:'Dalgaya yakalandın.',w_boat:'Tekneye çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
  o_rec:'REKOR',o_crash:'ÇAT',o_sunk:'BATTI',s_rec:n=>n+' sekme, yeni rekor!',s_near:k=>'Rekoru geçmeye sadece '+k+' sekme kalmıştı!',s_n:n=>n+' sekme',
  early:'ERKEN',raft:'HOP!',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
