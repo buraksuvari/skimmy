@@ -176,7 +176,7 @@ en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b>
  pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'TALISMAN',ch_magma:'MAGMA',
  w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_wave:'A wave swallowed it.',w_boat:'Crashed into a boat.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
  o_rec:'NEW BEST',o_crash:'CRASH',o_sunk:'SPLASH',s_rec:n=>n+' skips, new best!',s_near:k=>'Only '+k+(k>1?' skips':' skip')+' short of your best!',s_n:n=>n+' skips',
- early:'TOO EARLY',raft:'BOING!',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
+ early:'TOO EARLY',raft:'BOING!',diveTip:'↓ SWIPE DOWN TO DIVE',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
  hint1:'TAP WHEN IT TOUCHES THE WATER',hint2:'QUICK TAP: LOW  ·  HOLD: HIGH',lvup:'LEVEL UP!',lvn:L=>'LEVEL '+L,newStone:'NEW STONE',newMap:'NEW MAP',
  cont:c=>'Continue · '+c+(c>1?' coins':' coin'),contNeed:c=>'Continue: '+c+' coins needed',have:c=>'You have '+c+(c===1?' coin':' coins'),
  share_t:n=>'I skipped a stone '+n+' times in Skimmy. Can you beat that?',buoy:'BEST',
@@ -188,7 +188,7 @@ tr:{skips:'sekme',how:'Taş suya değdiği an dokun. <b>Kısa dokun</b> alçak, 
  pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'TILSIM',ch_magma:'MAGMA',
  w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_wave:'Dalgaya yakalandın.',w_boat:'Tekneye çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
  o_rec:'REKOR',o_crash:'ÇAT',o_sunk:'BATTI',s_rec:n=>n+' sekme, yeni rekor!',s_near:k=>'Rekoru geçmeye sadece '+k+' sekme kalmıştı!',s_n:n=>n+' sekme',
- early:'ERKEN',raft:'HOP!',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
+ early:'ERKEN',raft:'HOP!',diveTip:'↓ AŞAĞI KAYDIR: HIZLI İN',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
  hint1:'SUYA DEĞDİĞİ AN DOKUN',hint2:'KISA DOKUN: ALÇAK  ·  BASILI TUT: YÜKSEK',lvup:'SEVİYE ATLADIN!',lvn:L=>'SEVİYE '+L,newStone:'YENİ TAŞ',newMap:'YENİ HARİTA',
  cont:c=>'Devam et · '+c+' coin',contNeed:c=>'Devam: '+c+' coin gerekli',have:c=>c+' coin var',
  share_t:n=>"Skimmy'de taşı "+n+" kez sektirdim. Sen kaç kez sektirebilirsin?",buoy:'REKOR',
@@ -222,7 +222,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const STARS=Array.from({length:30},(_,i)=>({x:hash(i,1),y:hash(i,2)*.8,s:.5+hash(i,3)*1.1}));
 
 /* ---------- state ---------- */
-const DEF={tut:0,best:0,xp:0,skin:0,sound:true,runs:0,loc:0,bestX:0,coins:0,lang:null,pendSkin:-1,pendLoc:-1};
+const DEF={dtip:0,tut:0,best:0,xp:0,skin:0,sound:true,runs:0,loc:0,bestX:0,coins:0,lang:null,pendSkin:-1,pendLoc:-1};
 let S=clone(DEF);
 function save(){try{localStorage.setItem('sektir.v1',JSON.stringify(S))}catch(e){}}
 function load(d){let o=d&&d.S;if(!o){try{o=JSON.parse(localStorage.getItem('sektir.v1')||'null')}catch(e){}}if(o&&typeof o==='object'){S=Object.assign(clone(DEF),o);if(o.xp==null)S.xp=o.total||0;if(o.tut==null)S.tut=(o.runs||0)>2?1:0;if(!o.skv){const mp=[0,2,3,4,5];S.skin=mp[o.skin|0]??0;S.pendSkin=(o.pendSkin??-1)>=0?(mp[o.pendSkin]??-1):-1}}S.skv=2;if(!S.lang)S.lang=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en';const L=level();if(!SKINS[S.skin]||SKINS[S.skin].lvl>L){let b=0;SKINS.forEach((k,i)=>{if(k.lvl<=L)b=i});S.skin=b}if(S.pendSkin>=0&&SKINS[S.pendSkin]&&SKINS[S.pendSkin].lvl>L)S.pendSkin=-1;if(!LOCS[S.loc]||LOCS[S.loc].lvl>L)S.loc=0}
@@ -265,6 +265,7 @@ function noise(d,f,q,v,w){
 }
 const PEN=[0,2,4,7,9],nf=i=>261.63*2**((Math.floor(i/5)*12+PEN[i%5])/12);
 const sfx={
+  dive:()=>{tone(820,.2,'sine',.09,0,.35);noise(.16,2200,.8,.12)},
   boing:()=>{tone(150,.32,'sine',.3,0,3.2);tone(300,.22,'triangle',.08,.02,2.4);noise(.12,900,1,.12)},
   ding:()=>{tone(1760,.11,'triangle',.05)},
   tick:()=>{noise(.028,4200,1.4,.13);tone(2300,.022,'sine',.035)},
@@ -366,6 +367,16 @@ function burst(x,y,n,cols,sp,sz,up,add){
 }
 function ripple(x,big){rips.push({x,r:8*U,a:1,w:big?2.6:1.8})}
 function judgeAt(){return R.t+Math.min(.05,(performance.now()-lastMs)/1000)*tsc}
+function earlyTap(){R.pend='weak';pop(t('early'),SX+30*U,WY-70*U,24*U,'#ffffff',.6,-50)}
+/* ---------- dive: swipe down in the air to come down fast (you still time the touch on the water) ---------- */
+let swipe=null;
+const canDive=()=>mode==='play'&&R&&R.phase==='air'&&!R.auto&&R.y<base()-14*U;
+function dive(){
+  if(!canDive())return false;
+  R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;
+  R.vy=Math.max(R.vy,VG()*2);R.dive=1;sfx.dive();buzz(8);
+  return true;
+}
 function press(){
   if(mode==='intro'){if(R.phase==='hand'&&KID.t<.35)KID.t=.35;return}
   if(mode!=='play'||!R||R.phase==='fly')return;
@@ -374,10 +385,11 @@ function press(){
   if(R.phase!=='air'||R.pend||R.vy<0||R.auto)return;
   const tau=predict()-(now-R.t);
   if(tau<=PWn())R.pend='perfect';else if(tau<=GWn())R.pend='good';
-  else{R.pend='weak';pop(t('early'),SX+30*U,WY-70*U,24*U,'#ffffff',.6,-50)}
+  else earlyTap()
 }
 function contact(){
   if(mode==='intro'){begin();return}
+  if(swipe&&swipe.def){swipe.def=false;if(mode==='play'&&!R.auto){fail('early');return}}
   if(mode==='play'){const rf=items.find(it=>it.k==='raft'&&it.on&&!it.used&&Math.abs(it.x-R.wx)<it.w/2+5*U);if(rf){raftBounce(rf);return}}
   if(R.auto){R.auto=false;skip('perfect');R.inv=Math.max(R.inv||0,.3);return}
   if(R.pend==='weak'){fail('early');return}
@@ -385,7 +397,7 @@ function contact(){
   R.phase='dip';R.dipT=R.t;
 }
 function raftBounce(rf){
-  rf.used=1;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
+  rf.used=1;R.dive=0;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
   const v=(VP()+LIFT()*LIFT_T())*1.12;   // stronger than a fully held skip: the biggest jump in the game
   R.skipT=R.t-LIFT_T();R.vy=-v;TR.v=0;TR.live=false;TR.done=true;
   let sy=base(),svy=-v,air=0;const g=G();while(air<4){svy+=g*(Math.abs(svy)<330*U?.3:1)/240;sy+=svy/240;if(sy<TOPY()){sy=TOPY();if(svy<0)svy=0}air+=1/240;if(sy>=base()&&svy>0)break}
@@ -396,7 +408,7 @@ function raftBounce(rf){
 }
 function skip(kind){
   const x=R.wx,great=kind==='perfect',iv=Math.min(1.4,.5+Math.abs(R.vy)/(900*U));
-  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;
+  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;R.dive=0;
   R.streak=great?R.streak+1:0;
   if(SKINS[S.skin].lava&&R.streak>=5&&!R.lava){R.lava=true;pop(t('magma'),W/2,WY*.42,30*U,'#ff6a2a',1,-20)}
   ripple(x,great);burst(x,WY,Math.round((great?12:6)*iv),['#ffffff','#ffffff',col('hl')],(great?1.1:.7)*iv,1,1);
@@ -523,7 +535,7 @@ function cont(){
 }
 function clearChips(){chipKey='';$('pw').innerHTML='';$('hn').style.color=''}
 function startRun(){
-  $('shr').classList.add('hide');applyPend();R=newRun();mode='intro';KID.t=0;KID.st='throw';CAM=KID.x+19*U-SX;camOff=0;items.length=0;parts.length=0;rips.length=0;floats.length=0;FLY.length=0;spawnX=W*1.2;down=false;TR.on=false;TR.a=0;
+  $('shr').classList.add('hide');applyPend();R=newRun();mode='intro';KID.t=0;KID.st='throw';CAM=KID.x+19*U-SX;camOff=0;items.length=0;parts.length=0;rips.length=0;floats.length=0;FLY.length=0;spawnX=W*1.2;down=false;swipe=null;TR.on=false;TR.a=0;
   setDay(0);
   $('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide','ovr');
   $('hn').textContent='0';$('hc').textContent=S.coins;hudLv();hudBest();clearChips();
@@ -596,10 +608,12 @@ function copyShare(btn){
 
 /* ---------- input ---------- */
 const readP=e=>{const p=e.pressure;return e.pointerType!=='mouse'&&p>0&&p<1&&Math.abs(p-.5)>.01?p:null};
-cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);{const b=cv.getBoundingClientRect();trDown(e.clientX-b.left,e.clientY-b.top)}tapFx(true);press()});
+cv.addEventListener('pointerdown',e=>{audioInit();if(mode!=='play'&&mode!=='intro')return;e.preventDefault();down=true;realP=readP(e);{const b=cv.getBoundingClientRect();trDown(e.clientX-b.left,e.clientY-b.top)}tapFx(true);
+  const early=mode==='play'&&R&&R.phase==='air'&&!R.pend&&!R.auto&&R.vy>=0&&predict()>GWn()+.06;
+  swipe={x:e.clientX,y:e.clientY,def:early,dived:false};if(!early)press()});
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))tapFx(false)},true);
-cv.addEventListener('pointermove',e=>{if(down){const p=readP(e);if(p!=null)realP=p;if(TR.on){const b=cv.getBoundingClientRect();TR.x=e.clientX-b.left;TR.y=e.clientY-b.top}}});
-const up=()=>{down=false;TR.on=false};
+cv.addEventListener('pointermove',e=>{if(down&&swipe&&!swipe.dived){const dy=e.clientY-swipe.y,dx=Math.abs(e.clientX-swipe.x);if(dy>38&&dy>dx*1.4&&dive()){swipe.dived=true;swipe.def=false}}if(down){const p=readP(e);if(p!=null)realP=p;if(TR.on){const b=cv.getBoundingClientRect();TR.x=e.clientX-b.left;TR.y=e.clientY-b.top}}});
+const up=()=>{down=false;TR.on=false;if(swipe&&swipe.def&&mode==='play'&&R&&R.phase==='air'&&!R.pend)earlyTap();swipe=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 $('play').onclick=()=>{audioInit();startRun()};
@@ -619,6 +633,7 @@ $('over').addEventListener('pointerdown',e=>{
   audioInit();startRun();
 });
 addEventListener('keydown',e=>{
+  if(e.code==='ArrowDown'&&!e.repeat){if(dive())e.preventDefault();return}
   if(e.code!=='Space'||e.repeat)return;
   if(mode==='play'||mode==='intro'){e.preventDefault();audioInit();down=true;realP=null;tapFx(true);press()}
   else if(mode==='over'&&!canCont()&&$('shr').classList.contains('hide')&&performance.now()-shown>450){e.preventDefault();audioInit();startRun()}
@@ -710,6 +725,7 @@ function update(dt){
   else{camOff*=Math.exp(-dt*5);CAM=R.wx-SX+camOff}
   if(mode==='play'){
     spawn();
+    if(!S.dtip&&R.phase==='air'&&R.vy>0&&items.some(it=>it.on&&SOLID[it.k]&&it.x>R.wx+90*U&&it.x<R.wx+W*.55)){S.dtip=1;save();pop(t('diveTip'),W/2,WY*.4,24*U,'#ffffff',2.2,-6)}
     if(R.x2>0)R.x2=Math.max(0,R.x2-dt);if(R.inv>0)R.inv-=dt;if(R.safeT>0)R.safeT-=dt;if(R.raftT>0)R.raftT-=dt;
     for(const it of items){
       if(it.vx)it.x+=it.vx*dt;
@@ -1024,6 +1040,8 @@ function draw(T){
       for(let i=1;i<n;i++){const k=i/n;ctx.globalAlpha=k*.32*R.alpha;ctx.lineWidth=4*U*k;ctx.beginPath();ctx.moveTo(tr[i-1].x-camX,tr[i-1].y);ctx.lineTo(tr[i].x-camX,tr[i].y);ctx.stroke()}
       ctx.globalAlpha=1;
     }
+    if(R.dive&&R.phase==='air'&&R.vy>0){ctx.strokeStyle=inkC;ctx.lineCap='round';ctx.lineWidth=1.6*U;
+      for(let i=-1;i<=1;i++){ctx.globalAlpha=.45-.1*Math.abs(i);ctx.beginPath();ctx.moveTo(px+i*7*U,R.y-14*U);ctx.lineTo(px+i*7*U,R.y-(30+8*(1-Math.abs(i)))*U);ctx.stroke()}ctx.globalAlpha=1}
     if(R.phase==='fly'){
       ctx.fillStyle=POW.fly.c;ctx.globalAlpha=.85;
       for(const k of[-1,1]){ctx.save();ctx.translate(px+k*3*U,R.y-3*U);ctx.scale(k,.55+.45*Math.sin(R.t*22));ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-6*U,-22*U,-25*U,-20*U);ctx.quadraticCurveTo(-15*U,-10*U,-20*U,-4*U);ctx.quadraticCurveTo(-10*U,-2*U,0,0);ctx.fill();ctx.restore()}
