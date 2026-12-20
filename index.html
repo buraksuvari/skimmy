@@ -147,11 +147,11 @@ const app=$('app'),cv=$('c'),ctx=cv.getContext('2d'),root=document.documentEleme
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DF="Anton,Impact,'Arial Narrow',sans-serif",GOLD='#ffd23f';
 const TIMES=[
-  {sky:'#7cc8ff',skm:'#fbe8c8',sun:'#fff6cc',mt:'#4f96d4',water:'#123a8c',hl:'#dff3ff',rk:'#2c4a86',sy:.3},
+  {sky:'#7cc8ff',skm:'#fbe8c8',sun:'#fff6cc',mt:'#4f96d4',water:'#123a8c',hl:'#dff3ff',rk:'#29447c',sy:.3},
   {sky:'#ffc76b',sun:'#fff1c2',mt:'#e39a5a',water:'#1b2a6e',hl:'#ffe4b0',rk:'#3c3f78',sy:.45},
   {sky:'#ff8a5c',skm:'#c0607e',sun:'#ffe7b0',mt:'#e0646c',water:'#1d1440',hl:'#ffc49a',rk:'#4e2f57',sy:.62},
-  {sky:'#6a5aa8',sun:'#ffc9a8',mt:'#54479a',water:'#100c2a',hl:'#d9a8d0',rk:'#3b3166',sy:.92},
-  {sky:'#101a3e',skm:'#5a3f70',sun:'#f2efe0',mt:'#1d2a5c',water:'#03050f',hl:'#8ea6e0',rk:'#2a3256',sy:.3},
+  {sky:'#6a5aa8',sun:'#ffc9a8',mt:'#54479a',water:'#100c2a',hl:'#d9a8d0',rk:'#bfbccd',sy:.92},
+  {sky:'#101a3e',skm:'#5a3f70',sun:'#f2efe0',mt:'#1d2a5c',water:'#03050f',hl:'#8ea6e0',rk:'#757a91',sy:.3},
   {sky:'#f6b6a6',skm:'#c9d4ec',sun:'#fff3d6',mt:'#d28fa0',water:'#1e2a5e',hl:'#ffe0c8',rk:'#4a4a7c',sy:.75}];
 const SKINS=[
   {en:'Classic',tr:'Klasik',c:'#6b7085',h:'#b3b9cc',lvl:1,den:'Balanced: no pros, no cons',dtr:'Dengeli: artısı da eksisi de yok'},
@@ -164,7 +164,7 @@ const skLift=()=>SKINS[S.skin].lift||1;
 const POW={shield:{c:'#7dffb8',n:'pw_shield',t:'ch_shield'},x2:{c:'#ffd23f',n:'pw_x2',t:'ch_x2'},fly:{c:'#7fe3ff',n:'pw_fly',t:'ch_fly'}};
 const LOCS=[
   {en:'Lake',tr:'Göl',lvl:1},
-  {en:'Lagoon',tr:'Lagün',lvl:6,beach:1,rock:'#e8ecea',water:['#16a3b5','#1c8796','#26506e','#142a4a','#03121c','#2a6f86']},
+  {en:'Lagoon',tr:'Lagün',lvl:6,beach:1,rocks:['#434645', '#535655', '#3e4140', '#cfd8d4', '#cfd8d4', '#4e5150'],water:['#16a3b5','#1c8796','#26506e','#142a4a','#03121c','#2a6f86']},
   {en:'Misty Pines',tr:'Sisli Çamlar',sen:'Pines',str:'Çamlar',lvl:11,pines:1,water:['#1c6b6a','#1f5d5e','#24384e','#122236','#030c12','#2a5a66']},
   {en:'City Lights',tr:'Şehir Işıkları',sen:'City',str:'Şehir',lvl:16,city:1,water:['#1a3f7a','#203a6a','#22224a','#120f30','#02040e','#243466']}];
 const LOC=()=>LOCS[S.loc]||LOCS[0];
@@ -234,6 +234,7 @@ let slowT=0,tsc=1,tutOn=false;
 let R=null,mode='menu',dayP=0,dayShow=0,shake=0,stopT=0,flash={c:'#fff',a:0},spawnX=0,shown=0,lastMs=performance.now(),down=false,realP=null,chipKey='';
 const items=[],parts=[],floats=[],rips=[];
 const NT=TIMES.length,seg=()=>{const v=((dayShow%NT)+NT)%NT,i=Math.floor(v),f=v-i,k=f<.45?0:(f-.45)/.55;return[TIMES[i],TIMES[(i+1)%NT],k*k*(3-2*k),i,(i+1)%NT]};
+const rkC=()=>{const L=LOC();if(!L.rocks)return col('rk');const[,,f,i,j]=seg();return mix(L.rocks[i],L.rocks[j],f)};
 const watC=()=>{const L=LOC();if(!L.water)return col('water');const[,,f,i,j]=seg();return mix(L.water[i],L.water[j],f)};
 const col=k=>{const[a,b,f]=seg();if(k==='sky'&&a.skm)return f<.5?mix(a.sky,a.skm,f*2):mix(a.skm,b.sky,f*2-1);return mix(a[k],b[k],f)};
 const num=k=>{const[a,b,f]=seg();return a[k]+(b[k]-a[k])*f};
@@ -832,7 +833,7 @@ function drawStone(x,y,a,sc){
   if(sk.nazar){[['#0e7c9e',1],['#38d6ff',.72],['#d8fbff',.36]].forEach(([c,k],i)=>{ctx.fillStyle=c;ell(i?sp*rx*.2*k:0,0,rx*k,ry*k);ctx.fill()})}
   else{ctx.fillStyle=sk.c;ell(0,0,rx,ry);ctx.fill();ctx.fillStyle=sk.h;ctx.globalAlpha=a*.85;ell(sp*rx*.4,-ry*.35,rx*.35,ry*.28);ctx.fill()}
   if(sk.fx)stoneFx(sk.fx,rx,ry,sp,a,sc);
-  ctx.globalAlpha=a;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.4*U;ell(0,0,rx,ry);ctx.stroke();
+  ctx.globalAlpha=a;ctx.strokeStyle=inkC==='#ffffff'?'rgba(244,242,255,.92)':'rgba(27,16,53,.88)';ctx.lineWidth=2.1*U*sc;ell(0,0,rx,ry);ctx.stroke();
   ctx.restore();
 }
 const PORES=[[-.5,.12,.1],[-.14,-.38,.08],[.22,.22,.11],[.52,-.12,.07],[.02,.5,.06],[-.32,-.5,.05],[-.62,-.22,.05]];
@@ -870,7 +871,7 @@ function drawRock(it){
          :it.sh==='flat'?[[-.5,0],[-.44,.5],[-.27,.95],[-.06,.72],[.13,1],[.33,.64],[.46,.3],[.5,0]]
          :[[-.5,0],[-.42,.55],[-.18,1],[.12,.88],[.4,.5],[.5,0]];
   const px=i=>x+P[i][0]*w,py=i=>P[i][1]?WY-P[i][1]*h:WY+2*U;
-  ctx.fillStyle=LOC().rock||col('rk');ctx.beginPath();ctx.moveTo(px(0),py(0));for(let i=1;i<P.length;i++)ctx.lineTo(px(i),py(i));ctx.closePath();ctx.fill();
+  ctx.fillStyle=rkC();ctx.beginPath();ctx.moveTo(px(0),py(0));for(let i=1;i<P.length;i++)ctx.lineTo(px(i),py(i));ctx.closePath();ctx.fill();
   ctx.strokeStyle=col('hl');ctx.globalAlpha=.55;ctx.lineWidth=1.6*U;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(px(1),py(1));for(let i=2;i<=Math.ceil(P.length/2);i++)ctx.lineTo(px(i),py(i));ctx.stroke();ctx.globalAlpha=1;
 }
 function shade(hex,k){if(k<=0)return hex;const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=[5,8,32];
@@ -951,7 +952,7 @@ function xpGem(x,y,r,rot,glow){
   if(glow>0){const g=ctx.createRadialGradient(0,0,0,0,0,r*2.4);g.addColorStop(0,'rgba(143,240,255,'+(.45*glow)+')');g.addColorStop(1,'rgba(143,240,255,0)');ctx.fillStyle=g;circle(0,0,r*2.4)}
   const q=r*.26;
   ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(q,-q,r*.78,0);ctx.quadraticCurveTo(q,q,0,r);ctx.quadraticCurveTo(-q,q,-r*.78,0);ctx.quadraticCurveTo(-q,-q,0,-r);ctx.closePath();
-  ctx.fillStyle='#5fd8ff';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,r*.2);ctx.strokeStyle='#0d4a6e';ctx.stroke();
+  ctx.fillStyle='#5fd8ff';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,r*.26);ctx.strokeStyle='#062a42';ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,-r*.6);ctx.quadraticCurveTo(q*.5,-q*.5,r*.4,0);ctx.quadraticCurveTo(q*.3,q*.3,0,r*.18);ctx.quadraticCurveTo(-q*.3,q*.3,-r*.3,0);ctx.quadraticCurveTo(-q*.5,-q*.5,0,-r*.6);ctx.closePath();
   ctx.fillStyle='#e8fdff';ctx.fill();
   ctx.restore();
@@ -962,7 +963,7 @@ function coinFace(x,y,R0,T,ph){
   ctx.fillStyle='#a86a08';ell(sg*e,0,R0*w,R0);ctx.fill();ctx.fillRect(Math.min(0,sg*e),-R0,Math.abs(e),R0*2);
   const g=ctx.createLinearGradient(0,-R0,0,R0);g.addColorStop(0,'#ffe98a');g.addColorStop(.55,'#ffc93a');g.addColorStop(1,'#f0a516');
   ctx.fillStyle=g;ell(0,0,R0*w,R0);ctx.fill();
-  ctx.lineWidth=1.3*s;ctx.strokeStyle='#8a5406';ctx.stroke();
+  ctx.lineWidth=1.8*s;ctx.strokeStyle='#4a2800';ctx.stroke();
   ctx.save();ctx.scale(w,1);
   ctx.strokeStyle='#d8920f';ctx.lineWidth=1.4*s;ctx.beginPath();ctx.arc(0,0,R0*.72,0,TAU);ctx.stroke();
   ctx.lineCap='round';ctx.lineWidth=1.9*s;
