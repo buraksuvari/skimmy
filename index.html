@@ -403,7 +403,9 @@ function skip(kind){
   if(great){
     stopT=R.streak>=5?.06:.045;rips.push({x,r:6*U,a:1,w:2.6,c:R.streak>=3?GOLD:'#fff4c2',sp:1.6});
     sfx.perfect(R.streak-1,h);buzz(14);
-    if(R.streak>=3)pop('×'+R.streak,SX+36*U,WY-70*U,26*U,R.streak>=5?GOLD:'#ffffff',.55,-50);
+    if(R.streak>=3){pop('×'+R.streak,SX+36*U,WY-70*U,26*U,R.streak>=5?GOLD:'#ffffff',.55,-50);
+      xpAdd(Math.min(R.streak-2,5)*(R.x2>0?2:1));flyTo('xp',CAM+SX+36*U,WY-70*U);          // streak pays: bonus XP
+      if(R.streak%10===0){S.coins++;R.coins++;save();sfx.coin();flyTo('coin',CAM+SX+60*U,WY-80*U)}}  // and a coin every 10
   }else{sfx.good(h);buzz(7)}
   count(1,x);
   R.vx=vxFor(R.skips);R.reach=R.wx+R.vx*1.15*maxAir();
