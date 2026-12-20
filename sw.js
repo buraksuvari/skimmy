@@ -1,4 +1,4 @@
-const V='skimmy-v1.0.8';
+const V='skimmy-v1.0.9';
 const ASSETS=["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/anton-latin-400-normal.woff2", "./fonts/anton-latin-ext-400-normal.woff2", "./fonts/rubik-latin-500-normal.woff2", "./fonts/rubik-latin-700-normal.woff2", "./fonts/rubik-latin-800-normal.woff2", "./fonts/rubik-latin-ext-500-normal.woff2", "./fonts/rubik-latin-ext-700-normal.woff2", "./fonts/rubik-latin-ext-800-normal.woff2"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

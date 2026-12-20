@@ -163,7 +163,7 @@ const SKINS=[
   {en:'Gold',tr:'Altın',c:'#e2a920',h:'#fff1a6',lvl:21,gold:1,fx:'shine',den:'More coins, crystals give 2× XP',dtr:'Daha çok para, kristaller 2 kat XP'},
   {en:'Magma',tr:'Magma',c:'#3a1712',h:'#ff8a3a',lvl:28,lava:1,fx:'cracks',den:'5 perfects in a row melt a rock',dtr:'5 mükemmel üst üste kayayı eritir'}];
 const skLift=()=>SKINS[S.skin].lift||1;
-const POW={shield:{c:'#7dffb8',n:'pw_shield',t:'ch_shield'},x2:{c:'#ffd23f',n:'pw_x2',t:'ch_x2'},fly:{c:'#7fe3ff',n:'pw_fly',t:'ch_fly'}};
+const POW={shield:{c:'#7dffb8',n:'pw_shield',t:'ch_shield'},x2:{c:'#ffd23f',n:'pw_x2',t:'ch_x2'},fly:{c:'#7fe3ff',n:'pw_fly',t:'ch_fly'},magnet:{c:'#ff5a6e',n:'pw_magnet',t:'ch_magnet'}};
 const LOCS=[
   {en:'Lake',tr:'Göl',lvl:1},
   {en:'Lagoon',tr:'Lagün',lvl:6,beach:1,rocks:['#434645', '#535655', '#3e4140', '#cfd8d4', '#cfd8d4', '#4e5150'],water:['#16a3b5','#1c8796','#26506e','#142a4a','#03121c','#2a6f86']},
@@ -171,6 +171,7 @@ const LOCS=[
   {en:'City Lights',tr:'Şehir Işıkları',sen:'City',str:'Şehir',lvl:16,city:1,water:['#1a3f7a','#203a6a','#22224a','#120f30','#02040e','#243466']}];
 const LOC=()=>LOCS[S.loc]||LOCS[0];
 const CHIPICON={
+  magnet:'<svg viewBox="0 0 20 20"><g transform="rotate(-28 10 10)"><path d="M4 2v8a6 6 0 0 0 12 0V2" fill="none" stroke="#3b0a12" stroke-width="7"/><path d="M4 2v8a6 6 0 0 0 12 0V2" fill="none" stroke="#ff4a5e" stroke-width="4.4"/><rect x="1.4" y="1" width="5.2" height="3.6" fill="#e6ecf5" stroke="#3b0a12" stroke-width="1.2"/><rect x="13.4" y="1" width="5.2" height="3.6" fill="#e6ecf5" stroke="#3b0a12" stroke-width="1.2"/></g></svg>',
   shield:'<svg viewBox="0 0 20 22"><path d="M10 1C7 3 4 3 2 3c0 9 2 14 8 18 6-4 8-9 8-18-2 0-5 0-8-2z" fill="#7dffb8" stroke="#0c4f33" stroke-width="2"/><path d="M10 7v8M6 11h8" stroke="#0c4f33" stroke-width="2.4" stroke-linecap="round"/></svg>',
   fly:'<svg viewBox="0 0 26 16"><g fill="#e8fbff" stroke="#0b4d63" stroke-width="1.4"><path d="M12 9C9 3 4 1 1 2c2 2 3 5 5 6-2 0-3 1-4 2 3 1 7 1 10-1z"/><path d="M14 9c3-6 8-8 11-7-2 2-3 5-5 6 2 0 3 1 4 2-3 1-7 1-10-1z"/></g></svg>'};
 const CHIP=Object.assign({nazar:{c:'#5fe0ff',t:'ch_guard'},lava:{c:'#ff6a2a',t:'ch_magma'}},POW);
@@ -178,7 +179,7 @@ const I18N={
 en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b> skips low, <b>hold</b> skips high.',
  throw:'Throw',stone:'Stone',map:'Map',again:'Throw again',menu:'Menu',share:'Share',copied:'Copied!',best:'Best',lv:'LV',coins:'coins',next:'Next',at:'Lv',
  t0:'DAY',t1:'AFTERNOON',t2:'SUNSET',t3:'DUSK',t4:'NIGHT',t5:'DAWN',
- pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'TALISMAN',ch_magma:'MAGMA',
+ pw_shield:'+1 LIFE',pw_x2:'×2 SCORE',pw_fly:'GLIDE',pw_magnet:'MAGNET',ch_magnet:'MAGNET',ch_shield:'+1 LIFE',ch_x2:'×2',ch_fly:'GLIDE',ch_guard:'TALISMAN',ch_magma:'MAGMA',
  w_rock:'Hit a rock.',w_bird:'Hit the birds.',w_wave:'A wave swallowed it.',w_boat:'Crashed into a boat.',w_late:'Too late, it sank.',w_early:'Too early, it sank.',
  o_rec:'NEW BEST',o_crash:'CRASH',o_sunk:'SPLASH',s_rec:n=>n+' skips, new best!',s_near:k=>'Only '+k+(k>1?' skips':' skip')+' short of your best!',s_n:n=>n+' skips',
  early:'TOO EARLY',bx_coins:n=>'+'+n+' COINS',raft:'BOING!',diveTip:'↓ SWIPE: DIVE  ·  ↑ SWIPE: JUMP',saved:'SAVED!',guarded:'GUARDED!',melted:'MELTED!',magma:'MAGMA READY',close:'CLOSE CALL!',coin:'+1 COIN',go:'GO!',newbest:'NEW BEST',mile:n=>n+' SKIPS',
@@ -190,7 +191,7 @@ en:{skips:'skips',how:'Tap the moment the stone hits the water. <b>Quick tap</b>
 tr:{skips:'sekme',how:'Taş suya değdiği an dokun. <b>Kısa dokun</b> alçak, <b>basılı tut</b> yüksek seker.',
  throw:'Fırlat',stone:'Taş',map:'Harita',again:'Tekrar fırlat',menu:'Menü',share:'Paylaş',copied:'Kopyalandı!',best:'Rekor',lv:'SV',coins:'coin',next:'Sonraki',at:'Sv',
  t0:'GÜNDÜZ',t1:'İKİNDİ',t2:'GÜN BATIMI',t3:'ALACAKARANLIK',t4:'GECE',t5:'GÜN DOĞUMU',
- pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'TILSIM',ch_magma:'MAGMA',
+ pw_shield:'+1 CAN',pw_x2:'×2 SKOR',pw_fly:'UÇUŞ',pw_magnet:'MIKNATIS',ch_magnet:'MIKNATIS',ch_shield:'+1 CAN',ch_x2:'×2',ch_fly:'UÇUŞ',ch_guard:'TILSIM',ch_magma:'MAGMA',
  w_rock:'Kayaya çarptın.',w_bird:'Kuşlara çarptın.',w_wave:'Dalgaya yakalandın.',w_boat:'Tekneye çarptın.',w_late:'Geç bastın, taş battı.',w_early:'Erken bastın, taş battı.',
  o_rec:'REKOR',o_crash:'ÇAT',o_sunk:'BATTI',s_rec:n=>n+' sekme, yeni rekor!',s_near:k=>'Rekoru geçmeye sadece '+k+' sekme kalmıştı!',s_n:n=>n+' sekme',
  early:'ERKEN',bx_coins:n=>'+'+n+' PARA',raft:'HOP!',diveTip:'↓ KAYDIR: DAL  ·  ↑ KAYDIR: ZIPLA',saved:'KURTULDUN',guarded:'KORUNDUN!',melted:'ERİDİ!',magma:'MAGMA HAZIR',close:'KIL PAYI!',coin:'+1 COIN',go:'DEVAM!',newbest:'YENİ REKOR',mile:n=>n+' SEKME',
@@ -495,7 +496,7 @@ function nearMiss(x,y){
 }
 function grab(p,x,y){
   const c=POW[p].c;sfx.pow();buzz([10,20,30]);burst(x,y,18,[c,'#ffffff'],1.2,1,0,1);pop(t(POW[p].n),W/2,WY*.42,38*U,c,1.1,-20);
-  if(p==='x2')R.x2=10;else if(p==='shield')R.shield=1;
+  if(p==='x2')R.x2=10;else if(p==='shield')R.shield=1;else if(p==='magnet')R.mag=7;
   else{R.phase='fly';R.flyT=2.5;R.flyAcc=0;R.flyLast=R.wx+W*.45;R.pend=null;R.auto=false;sfx.throw()}
 }
 const HB={rx:6,ry:4,br:18};
@@ -753,7 +754,9 @@ function update(dt){
   if(mode==='play'){
     spawn();
     if(!S.jtip&&R.phase==='air'&&R.vy>0&&items.some(it=>it.on&&SOLID[it.k]&&it.x>R.wx+90*U&&it.x<R.wx+W*.55)){S.jtip=1;S.dtip=1;save();pop(t('diveTip'),W/2,WY*.4,24*U,'#ffffff',2.2,-6)}
-    if(R.x2>0)R.x2=Math.max(0,R.x2-dt);if(R.inv>0)R.inv-=dt;if(R.safeT>0)R.safeT-=dt;if(R.raftT>0)R.raftT-=dt;
+    if(R.x2>0)R.x2=Math.max(0,R.x2-dt);
+    if(R.mag>0){R.mag=Math.max(0,R.mag-dt);for(const it of items){if(!it.on||(it.k!=='fly'&&it.k!=='coin'))continue;const dx=R.wx-it.x,dy=R.y-it.y,d=Math.hypot(dx,dy);
+      if(d<300*U&&d>1){const sp=(240+700*(1-d/(300*U)))*U*dt;it.x+=dx/d*Math.min(d,sp+R.vx*dt*(dx>0?1:0));it.y+=dy/d*Math.min(d,sp);it.ph=0;it.mg=1}}}if(R.inv>0)R.inv-=dt;if(R.safeT>0)R.safeT-=dt;if(R.raftT>0)R.raftT-=dt;
     for(const it of items){
       if(it.vx)it.x+=it.vx*dt;
       if(!it.on||mode!=='play')continue;
@@ -773,7 +776,7 @@ function update(dt){
       }
     }
     if(mode==='play'){
-      const act=[];if(R.phase==='fly')act.push(['fly',R.flyT/2.5]);if(R.x2>0)act.push(['x2',R.x2/10]);if(R.shield)act.push(['shield',-1]);if(R.nazar)act.push(['nazar',-1]);if(R.lava)act.push(['lava',-1]);
+      const act=[];if(R.phase==='fly')act.push(['fly',R.flyT/2.5]);if(R.x2>0)act.push(['x2',R.x2/10]);if(R.mag>0)act.push(['magnet',R.mag/7]);if(R.shield)act.push(['shield',-1]);if(R.nazar)act.push(['nazar',-1]);if(R.lava)act.push(['lava',-1]);
       const key=act.map(a=>a[0]).join();
       if(key!==chipKey){chipKey=key;$('pw').innerHTML=act.map(a=>'<span class="chip" style="--c:'+CHIP[a[0]].c+'">'+(CHIPICON[a[0]]||'')+t(CHIP[a[0]].t)+(a[1]>=0?'<u><i></i></u>':'')+'</span>').join('');$('hn').style.color=R.x2>0?POW.x2.c:''}
       const bars=$('pw').getElementsByTagName('i');let j=0;for(const a of act)if(a[1]>=0){if(bars[j])bars[j].style.width=Math.round(a[1]*100)+'%';j++}
@@ -1034,6 +1037,14 @@ function powIcon(p,r,T){ // drawn at the origin, about 2r tall
         ctx.beginPath();ctx.ellipse(r*.12+L*.5,0,L*.52,r*.17,0,0,TAU);ctx.fillStyle=f%2?'#bff4ff':'#e8fbff';ctx.fill();ctx.lineWidth=r*.09;ctx.strokeStyle='#0b4d63';ctx.stroke();ctx.restore()}
       ctx.restore()}
     ctx.fillStyle='#7fe3ff';ctx.beginPath();ctx.ellipse(0,0,r*.22,r*.3,0,0,TAU);ctx.fill();ctx.lineWidth=r*.09;ctx.strokeStyle='#0b4d63';ctx.stroke();ctx.restore();
+  }else if(p==='magnet'){
+    ctx.save();ctx.rotate(-.5);const R0=r*.58,cy=r*.12,top=-r*.78,U2=()=>{ctx.beginPath();ctx.moveTo(-R0,top);ctx.lineTo(-R0,cy);ctx.arc(0,cy,R0,Math.PI,0,true);ctx.lineTo(R0,top)};
+    ctx.lineCap='butt';ctx.lineJoin='round';
+    U2();ctx.lineWidth=r*.62;ctx.strokeStyle='#3b0a12';ctx.stroke();
+    U2();ctx.lineWidth=r*.44;ctx.strokeStyle='#ff4a5e';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,cy,R0,Math.PI*.95,Math.PI*.55,true);ctx.lineWidth=r*.12;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineCap='round';ctx.stroke();
+    for(const k of[-1,1]){ctx.fillStyle='#3b0a12';ctx.fillRect(k*R0-r*.31,top-r*.06,r*.62,r*.42);ctx.fillStyle='#e6ecf5';ctx.fillRect(k*R0-r*.22,top+.02*r,r*.44,r*.27)}
+    ctx.restore();
   }else if(p==='x2'){
     const w=r*1.7,h=r*1.3,g=ctx.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,'#fff1a6');g.addColorStop(1,'#f0a516');
     ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,r*.32);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=r*.15;ctx.strokeStyle='#5a3300';ctx.stroke();
@@ -1066,9 +1077,9 @@ function drawBox(it,T){
   ctx.fillStyle='#ffffff';ctx.font=Math.round(w*.5)+'px '+DF;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2.4*s;ctx.strokeStyle=O;ctx.strokeText('?',w*.27,w*.16);ctx.fillText('?',w*.27,w*.16);
   ctx.restore();
 }
-const BOX=[['c2',26],['shield',14],['fly',12],['x2',12],['dv',10],['jp',10],['xp',9],['c5',7]];
+const BOX=[['c2',24],['shield',13],['fly',11],['x2',11],['magnet',10],['dv',9],['jp',9],['xp',7],['c5',6]];
 function openBox(it){
-  let pool=BOX.filter(([k])=>!(k==='shield'&&R.shield)&&!(k==='dv'&&R.dives>=3)&&!(k==='jp'&&R.jumps>=3)&&!(k==='fly'&&R.phase==='fly'));
+  let pool=BOX.filter(([k])=>!(k==='shield'&&R.shield)&&!(k==='dv'&&R.dives>=3)&&!(k==='jp'&&R.jumps>=3)&&!(k==='fly'&&R.phase==='fly')&&!(k==='magnet'&&R.mag>0));
   let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),k='c2';for(const[n,w]of pool){if((r-=w)<0){k=n;break}}
   burst(it.x,it.y,26,['#c35cff','#ffd23f','#7dffb8','#7fe3ff','#ffffff'],1.4,1.1,0,1);sfx.box();buzz([10,30,12,30,20]);stopT=.05;
   const say=(m,c)=>pop(m,W/2,WY*.42,38*U,c,1.2,-20);
@@ -1117,6 +1128,10 @@ function draw(T){
     }
     if(R.rise&&R.phase==='air'&&R.vy<-80*U){ctx.strokeStyle=inkC;ctx.lineCap='round';ctx.lineWidth=1.6*U;
       for(let i=-1;i<=1;i++){ctx.globalAlpha=.45-.1*Math.abs(i);ctx.beginPath();ctx.moveTo(px+i*7*U,R.y+14*U);ctx.lineTo(px+i*7*U,R.y+(30+8*(1-Math.abs(i)))*U);ctx.stroke()}ctx.globalAlpha=1}
+    if(R.mag>0&&R.phase!=='sink'&&R.phase!=='hand'){const a=Math.min(1,R.mag/.5);ctx.save();ctx.translate(px,R.y);ctx.lineCap='round';ctx.lineWidth=2*U;
+      for(let i=0;i<2;i++){const rr=(30+i*9)*U+Math.sin(T*6+i)*2*U,a0=T*(i?-2.4:2.1)+i;ctx.strokeStyle=i?'#5aa8ff':'#ff5a6e';ctx.globalAlpha=.55*a;
+        for(let q=0;q<3;q++){ctx.beginPath();ctx.arc(0,0,rr,a0+q*TAU/3,a0+q*TAU/3+.7);ctx.stroke()}}
+      ctx.restore();ctx.globalAlpha=1}
     if(R.dive&&R.phase==='air'&&R.vy>0){ctx.strokeStyle=inkC;ctx.lineCap='round';ctx.lineWidth=1.6*U;
       for(let i=-1;i<=1;i++){ctx.globalAlpha=.45-.1*Math.abs(i);ctx.beginPath();ctx.moveTo(px+i*7*U,R.y-14*U);ctx.lineTo(px+i*7*U,R.y-(30+8*(1-Math.abs(i)))*U);ctx.stroke()}ctx.globalAlpha=1}
     if(R.phase==='fly'){
