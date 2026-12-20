@@ -341,7 +341,7 @@ const base=()=>WY-6*U,TOPY=()=>120*U+(window.innerHeight>0?0:0);
 const diff=()=>{const x=Math.min(1,(R?R.skips:0)/80);return x*x*(3-2*x)};
 const PWn=()=>(.09-.035*diff())*(SKINS[S.skin].pw||1),GWn=()=>(.17-.05*diff())*(SKINS[S.skin].gw||1);
 function newRun(){
-  return{wx:0,y:WY-90*U,vy:0,vx:250*U,t:0,skipT:-9,dipT:0,phase:'hand',pend:null,skips:0,streak:0,lights:0,rot:0,sinkT:0,alpha:1,rec:false,ti:0,newSkin:null,trail:[],x2:0,shield:0,flyT:0,flyAcc:0,flyLast:0,auto:false,nextPow:5,nextCoin:6,coins:0,xp:0,unl:[],cont:0,lc:0,inv:0,startBest:S.best,why:'late',nazar:SKINS[S.skin].nazar?1:0,lava:false,jumps:1,perfN:0,dive:0};
+  return{wx:0,y:WY-90*U,vy:0,vx:250*U,t:0,skipT:-9,dipT:0,phase:'hand',pend:null,skips:0,streak:0,lights:0,rot:0,sinkT:0,alpha:1,rec:false,ti:0,newSkin:null,trail:[],x2:0,shield:0,flyT:0,flyAcc:0,flyLast:0,auto:false,nextPow:5,nextCoin:6,coins:0,xp:0,unl:[],cont:0,lc:0,inv:0,startBest:S.best,why:'late',nazar:SKINS[S.skin].nazar?1:0,lava:false,jumps:1,perfN:0,dive:0,vk:1,vkT:1};
 }
 function kidPose(){
   const t=KID.t,s=U,fy=WY-36*U,x=KID.x,P=Math.PI;
@@ -374,8 +374,8 @@ function hudJump(){if(!R)return;$('hj').innerHTML='<i></i>'.repeat(R.jumps||0)}
 function airJump(){
   if(!canDive()||R.vy<-VG()*.5)return false;   // only near the top or on the way down
   if(!(R.jumps>0)){pop('▲ 0',SX+30*U,R.y-30*U,18*U,'#ffffff',.5,-40);sfx.tick();return true}
-  R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;
-  R.vy=Math.min(R.vy,-VG()*1.05);R.dive=0;sfx.jump();buzz(10);
+  R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;R.vkT=.2;
+  R.vy=Math.min(R.vy,-VG()*1.15);R.dive=0;sfx.jump();buzz(10);
   burst(R.wx,R.y+8*U,9,['#ffffff',col('hl')],.6,.7,0,1);rips.push({x:R.wx,r:4*U,a:.8,w:1.6,sp:1.2});
   return true;
 }
@@ -386,7 +386,7 @@ const canDive=()=>mode==='play'&&R&&R.phase==='air'&&!R.auto&&R.y<base()-14*U;
 function dive(){
   if(!canDive())return false;
   if(!(R.jumps>0)){pop('▼ 0',SX+30*U,R.y+30*U,18*U,'#ffffff',.5,40);sfx.tick();return true}
-  R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;
+  R.jumps--;hudJump();R.pend=null;R.skipT=R.t-LIFT_T();TR.done=true;TR.on=false;R.vkT=.2;
   R.vy=Math.max(R.vy,VG()*2);R.dive=1;sfx.dive();buzz(8);
   return true;
 }
@@ -410,7 +410,7 @@ function contact(){
   R.phase='dip';R.dipT=R.t;
 }
 function raftBounce(rf){
-  rf.used=1;R.dive=0;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
+  rf.used=1;R.dive=0;R.vkT=1;R.vk=1;rf.hitT=performance.now();R.auto=false;R.pend=null;R.phase='air';R.y=base();
   const v=(VP()+LIFT()*LIFT_T())*1.12;   // stronger than a fully held skip: the biggest jump in the game
   R.skipT=R.t-LIFT_T();R.vy=-v;TR.v=0;TR.live=false;TR.done=true;
   let sy=base(),svy=-v,air=0;const g=G();while(air<4){svy+=g*(Math.abs(svy)<330*U?.3:1)/240;sy+=svy/240;if(sy<TOPY()){sy=TOPY();if(svy<0)svy=0}air+=1/240;if(sy>=base()&&svy>0)break}
@@ -421,7 +421,7 @@ function raftBounce(rf){
 }
 function skip(kind){
   const x=R.wx,great=kind==='perfect',iv=Math.min(1.4,.5+Math.abs(R.vy)/(900*U));
-  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;R.dive=0;
+  R.phase='air';R.pend=null;R.y=base();R.skipT=R.t;R.vy=-(great?VP():VG());TR.v=0;TR.live=false;TR.done=false;R.dive=0;R.vkT=1;
   R.streak=great?R.streak+1:0;
   if(SKINS[S.skin].lava&&R.streak>=5&&!R.lava){R.lava=true;pop(t('magma'),W/2,WY*.42,30*U,'#ff6a2a',1,-20)}
   ripple(x,great);burst(x,WY,Math.round((great?12:6)*iv),['#ffffff','#ffffff',col('hl')],(great?1.1:.7)*iv,1,1);
@@ -544,7 +544,7 @@ function cont(){
   const cost=contCost();S.coins-=cost;R.cont++;save();$('hc').textContent=S.coins;
   for(const it of items)if((SOLID[it.k]||it.k==='birds')&&it.x>R.wx-80*U&&it.x<R.wx+(it.vx?760:560)*U)it.on=0;
   R.phase='air';R.vx=R.vxSave||260*U;R.y=WY-150*U;R.vy=0;R.skipT=-9;R.pend=null;R.auto=true;R.alpha=1;R.inv=1.6;R.trail=[];R.sinkT=0;
-  hudJump();mode='play';$('over').classList.add('hide');$('hud').classList.remove('ovr');chipKey='';camOff=CAM-(R.wx-SX);
+  R.vk=1;R.vkT=1;hudJump();mode='play';$('over').classList.add('hide');$('hud').classList.remove('ovr');chipKey='';camOff=CAM-(R.wx-SX);
   flash={c:'#ffd23f',a:.3};sfx.pow();buzz([15,30,15]);pop(t('go'),W/2,WY*.42,46*U,GOLD,1,-20);
 }
 function clearChips(){chipKey='';$('pw').innerHTML='';$('hn').style.color=''}
@@ -710,7 +710,7 @@ function update(dt){
     const p=kidPose();R.wx=p.hand.x;R.y=p.hand.y;
     if(mode==='intro'&&KID.t>=.48){R.phase='air';R.vx=640*U;R.vy=-120*U;sfx.whoosh();buzz(10);burst(R.wx,R.y,6,['#ffffff'],.5,.6,0,1)}
   }else if(R.phase==='air'){
-    R.wx+=R.vx*dt;
+    R.vk+=((R.vkT??1)-(R.vk??1))*Math.min(1,dt*16);R.wx+=R.vx*(R.vk??1)*dt;
     const lt=R.t-R.skipT,LT=LIFT_T();
     if(down&&mode==='play'&&lt<LT){R.vy-=LIFT()*2*(1-lt/LT)*(realP!=null?.5+realP:1)*skLift()*dt;if(TR.on){TR.v=Math.min(1,TR.v+2*(1-lt/LT)*dt/LT);TR.live=true}}
     else if(down&&mode==='play'&&TR.on&&TR.live&&!TR.done&&lt>=LT){TR.done=true;TR.v=1;TR.full=performance.now();sfx.ding()}
@@ -719,7 +719,7 @@ function update(dt){
     if(R.y<TOPY()){R.y=TOPY();if(R.vy<0)R.vy=0}
     if(R.y>=base()&&R.vy>0){R.y=base();contact()}
   }else if(R.phase==='dip'){
-    R.wx+=R.vx*dt;R.y=base()+(R.t-R.dipT)*110*U;
+    R.wx+=R.vx*(R.vk??1)*dt;R.y=base()+(R.t-R.dipT)*110*U;
     if(R.t-R.dipT>GWn())fail('late');
   }else if(R.phase==='fly'){
     R.flyT-=dt;R.wx+=R.vx*1.5*dt;
