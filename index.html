@@ -424,7 +424,7 @@ function raftBounce(rf){
   const v=(VP()+LIFT()*LIFT_T())*1.12;   // stronger than a fully held skip: the biggest jump in the game
   R.skipT=R.t-LIFT_T();R.vy=-v;TR.v=0;TR.live=false;TR.done=true;
   let sy=base(),svy=-v,air=0;const g=G();while(air<4){svy+=g*(Math.abs(svy)<330*U?.3:1)/240;sy+=svy/240;if(sy<TOPY()){sy=TOPY();if(svy<0)svy=0}air+=1/240;if(sy>=base()&&svy>0)break}
-  count(1,R.wx);R.vx=vxFor(R.skips);R.reach=Math.max(R.reach||0,R.wx+R.vx*1.15*maxAir());R.safeT=air+.12;R.raftT=air+.2;R.reach=Math.max(R.reach,R.wx+R.vx*(air+.35));{const lx=R.wx+R.vx*R.safeT;for(const it of items)if(it.on&&SOLID[it.k]&&Math.abs(it.x+(it.vx||0)*R.safeT-lx)<it.w/2+90*U){it.on=0;burst(it.x,WY-8*U,10,['#ffffff'],.7,.8,0,1)}}
+  count(1,R.wx);R.vx=vxFor(R.skips);R.reach=Math.max(R.reach||0,R.wx+R.vx*1.15*maxAir());R.safeT=air+.12;R.raftT=air+.2;R.reach=Math.max(R.reach,R.wx+R.vx*(air+.35));{const lx=R.wx+R.vx*R.safeT;for(const it of items)if(it.on&&SOLID[it.k]&&Math.abs(it.x+(it.vx||0)*R.safeT-lx)<it.w/2+90*U){clearObs(it);burst(it.x,WY-8*U,10,['#ffffff'],.7,.8,0,1)}}
   xpAdd(5*(R.x2>0?2:1));sfx.boing();sfx.whoosh();buzz([16,30,10]);stopT=.07;shake=RM?0:.32;rf.sq=1;
   burst(R.wx,WY-4*U,14,['#c98f55','#8a5a2e','#ffffff'],1,1,0,1);ripple(R.wx,true);
   pop(t('raft'),SX+30*U,WY-80*U,28*U,GOLD,.8,-60);
@@ -445,18 +445,19 @@ function skip(kind){
   }else{sfx.good(h);buzz(7)}
   count(1,x);
   R.vx=vxFor(R.skips);R.reach=R.wx+R.vx*1.15*maxAir();
-  if(R.skips>=R.nextCoin){R.nextCoin=R.skips+(SKINS[S.skin].gold?5+Math.floor(Math.random()*5):8+Math.floor(Math.random()*8));items.push({k:'coin',x:R.wx+(300+Math.random()*150)*U,y:WY-(50+Math.random()*140)*U,on:1,ph:Math.random()*TAU})}
+  if(R.skips>=R.nextCoin){R.nextCoin=R.skips+(SKINS[S.skin].gold?5+Math.floor(Math.random()*5):8+Math.floor(Math.random()*8));items.push({k:'coin',x:offX(20+Math.random()*130),y:WY-(50+Math.random()*140)*U,on:1,ph:Math.random()*TAU})}
   if(R.skips>=(R.nextBox??(R.nextBox=20+Math.floor(Math.random()*11)))){
     const d=diff();R.nextBox=R.skips+30+Math.floor(Math.random()*16);
-    if(d<.35){const g=G(),T=2*-R.vy/g,t=T*.4;items.push({k:'box',x:R.wx+R.vx*t,y:base()+R.vy*t+.5*g*t*t,on:1,ph:0,still:1})}
-    else items.push({k:'box',x:R.wx+(330+Math.random()*120)*U,y:WY-(120+Math.random()*60)*U,on:1,ph:Math.random()*TAU});
+    if(d<.35)items.push({k:'box',x:offX(40),y:base()-(30+Math.random()*10)*U,on:1,ph:0,still:1,home:1});
+    else items.push({k:'box',x:offX(40+Math.random()*120),y:WY-(120+Math.random()*60)*U,on:1,ph:Math.random()*TAU});
   }else if(R.skips>=R.nextPow){
     const d=diff();R.nextPow=R.skips+7+Math.floor(16*d)+Math.floor(Math.random()*5);
     const ks=Object.keys(POW).filter(k=>!(k==='shield'&&R.shield)),p=ks[Math.floor(Math.random()*ks.length)];
-    if(d<.35){const g=G(),T=2*-R.vy/g,t=T*.35;items.push({k:'pow',p,x:R.wx+R.vx*t,y:base()+R.vy*t+.5*g*t*t,on:1,ph:0,still:1})}
-    else items.push({k:'pow',p,x:R.wx+(330+Math.random()*120)*U,y:WY-(135+Math.random()*55)*U,on:1,ph:Math.random()*TAU});
+    if(d<.35)items.push({k:'pow',p,x:offX(30),y:base()-(30+Math.random()*10)*U,on:1,ph:0,still:1,home:1});
+    else items.push({k:'pow',p,x:offX(30+Math.random()*120),y:WY-(135+Math.random()*55)*U,on:1,ph:Math.random()*TAU});
   }
 }
+const offX=m=>CAM+W+(m??40)*U;   // just past the right edge of the screen, in world space
 function count(n,x){
   const prev=R.skips;R.skips+=n;dayP=R.skips/25;xpAdd((R.skips-prev)*(R.x2>0?2:1));
   if(mode==='play'&&Math.floor(R.skips/50)>Math.floor(prev/50)&&(R.dives<3||R.jumps<3)){R.dives=Math.min(3,R.dives+1);R.jumps=Math.min(3,R.jumps+1);hudJump();bump($('hj'));pop('+1 ↓↑',SX+36*U,WY-100*U,20*U,'#ffffff',.9,-40)}
@@ -498,12 +499,14 @@ function nearMiss(x,y){
 function grab(p,x,y){
   const c=POW[p].c;sfx.pow();buzz([10,20,30]);burst(x,y,18,[c,'#ffffff'],1.2,1,0,1);pop(t(POW[p].n),W/2,WY*.42,38*U,c,1.1,-20);
   if(p==='x2')R.x2=10;else if(p==='shield')R.shield=1;else if(p==='magnet')R.mag=7;
-  else{R.phase='fly';R.flyT=2.5;R.flyAcc=0;R.flyLast=R.wx+W*.45;R.pend=null;R.auto=false;sfx.throw()}
+  else{R.phase='fly';R.flyT=2.5;R.flyAcc=0;R.flyLast=CAM+W+10*U;R.pend=null;R.auto=false;sfx.throw()}
 }
 const HB={rx:6,ry:4,br:18};
 function maxAir(){const g=G(),L=LIFT(),LT=LIFT_T(),dt=1/240,hv=skLift();let y=0,vy=-VP(),t=0;while(t<3){if(t<LT)vy-=L*2*(1-t/LT)*hv*dt;vy+=g*dt;y+=vy*dt;t+=dt;if(y>=0&&vy>0)break}return t}
 function vxFor(n){const x=Math.min(1,n/80),d=x*x*(3-2*x);return(260+170*d+Math.min(Math.max(0,n-80),80)*.8)*U*(SKINS[S.skin].spd||1)}
 const SOLID={rock:1,wave:1,boat:1};
+function clearObs(it){if(!it||!it.on)return;it.on=0;it.gone=performance.now()}
+const goneK=it=>it.on?0:it.gone?Math.min(1,(performance.now()-it.gone)/450):1;
 function boxes(it){ // [x offset, half width, height above water] of each solid part
   if(it.bx)return it.bx;
   if(it.k==='wave')return it.bx=[[-it.w*.1,it.w*.2,it.h*.9]];
@@ -527,7 +530,7 @@ function simHop(hold,kind,free,x0){
 function land(){
   R.phase='air';R.vy=0;R.pend=null;R.auto=true;
   const tf=Math.sqrt(2*Math.max(0,base()-R.y)/G()),lx=R.wx+R.vx*tf;
-  for(const it of items)if(it.on&&((SOLID[it.k]&&it.x+(it.w||0)/2>R.wx-20*U&&it.x-(it.w||0)/2+(it.vx||0)*(tf+.9)<lx+R.vx*.9+60*U)||(it.k==='birds'&&it.x>R.wx-60*U&&it.x<lx+R.vx*1.2+120*U))){it.on=0;burst(it.x,SOLID[it.k]?WY-8*U:it.y,8,['#ffffff'],.6,.8,0,1)}
+  for(const it of items)if(it.on&&((SOLID[it.k]&&it.x+(it.w||0)/2>R.wx-20*U&&it.x-(it.w||0)/2+(it.vx||0)*(tf+.9)<lx+R.vx*.9+60*U)||(it.k==='birds'&&it.x>R.wx-60*U&&it.x<lx+R.vx*1.2+120*U))){clearObs(it);burst(it.x,SOLID[it.k]?WY-8*U:it.y,8,['#ffffff'],.6,.8,0,1)}
   R.inv=tf+.45;
 }
 function useShield(){
@@ -535,11 +538,11 @@ function useShield(){
   burst(R.wx,R.y,20,[POW.shield.c,'#ffffff'],1.2,1,0,1);pop(t('saved'),SX+40*U,WY-90*U,30*U,POW.shield.c,.9,-50);
 }
 function fail(why,it){
-  if(mode==='play'&&it&&why==='bird'&&R.nazar){R.nazar=0;it.on=0;sfx.save();buzz([15,25,15]);burst(R.wx,R.y,18,['#4fb2ff','#ffffff','#1d43b0'],1.1,1,0,1);pop(t('guarded'),SX+40*U,WY-90*U,28*U,'#8fd0ff',1,-50);return}
-  if(mode==='play'&&it&&why==='rock'&&R.lava){R.lava=false;it.on=0;sfx.crash();buzz(20);burst(it.x,WY-it.h/2,24,['#ff6a2a','#ffd27a','#ffffff'],1.3,1.1,0,1);pop(t('melted'),SX+40*U,WY-90*U,30*U,'#ff8a3a',.9,-50);return}
+  if(mode==='play'&&it&&why==='bird'&&R.nazar){R.nazar=0;clearObs(it);sfx.save();buzz([15,25,15]);burst(R.wx,R.y,18,['#4fb2ff','#ffffff','#1d43b0'],1.1,1,0,1);pop(t('guarded'),SX+40*U,WY-90*U,28*U,'#8fd0ff',1,-50);return}
+  if(mode==='play'&&it&&why==='rock'&&R.lava){R.lava=false;clearObs(it);sfx.crash();buzz(20);burst(it.x,WY-it.h/2,24,['#ff6a2a','#ffd27a','#ffffff'],1.3,1.1,0,1);pop(t('melted'),SX+40*U,WY-90*U,30*U,'#ff8a3a',.9,-50);return}
   if(R.shield&&mode==='play'){
     useShield();
-    if(it){it.on=0;burst(it.x,it.y??WY,14,[col('rk'),'#ffffff'],1,1)}
+    if(it){clearObs(it);burst(it.x,it.y??WY,14,[col('rk'),'#ffffff'],1,1)}
     if(why==='early'||why==='late'){R.y=base();skip('good')}
     return;
   }
@@ -556,7 +559,7 @@ const contCost=()=>2**R.cont,canCont=()=>R&&mode==='over'&&S.coins>=contCost();
 function cont(){
   if(!canCont())return;
   const cost=contCost();S.coins-=cost;R.cont++;save();$('hc').textContent=S.coins;
-  for(const it of items)if((SOLID[it.k]||it.k==='birds')&&it.x>R.wx-80*U&&it.x<R.wx+(it.vx?760:560)*U)it.on=0;
+  for(const it of items)if((SOLID[it.k]||it.k==='birds')&&it.x>R.wx-80*U&&it.x<R.wx+(it.vx?760:560)*U)clearObs(it);
   R.phase='air';R.vx=R.vxSave||260*U;R.y=WY-150*U;R.vy=0;R.skipT=-9;R.pend=null;R.auto=true;R.alpha=1;R.inv=1.6;R.trail=[];R.sinkT=0;
   R.vk=1;R.vkT=1;hudJump();mode='play';$('over').classList.add('hide');$('hud').classList.remove('ovr');chipKey='';camOff=CAM-(R.wx-SX);
   flash={c:'#ffd23f',a:.3};sfx.pow();buzz([15,30,15]);pop(t('go'),W/2,WY*.42,46*U,GOLD,1,-20);
@@ -672,6 +675,7 @@ addEventListener('keyup',e=>{if(e.code==='Space')down=false});
 /* ---------- spawn ---------- */
 function spawn(){
   const camX=R.wx-SX;
+  if(spawnX<CAM+W+20*U)spawnX=CAM+W+20*U;   // never place anything inside the visible screen
   while(spawnX<camX+W+200*U){
     const r=Math.random(),lv=diff(),safe=Math.max(R.reach||0,R.phase==='fly'?R.wx+R.vx*1.5*R.flyT+R.vx*1.2+220*U:0)+70*U;
     if(R.skips>=8&&R.skips>=(R.nextRaft??14)&&spawnX>safe){
@@ -680,11 +684,12 @@ function spawn(){
       spawnX+=w+vxFor(R.skips+12)*1.7+120*U;continue;   // keep the bounce landing zone clear
     }
     const pk=Math.random(),ma=()=>maxAir();
-    if(R.skips>=60&&r<.1+.3*lv&&pk<.16&&spawnX>safe+24*U*ma()*1.3){
-      const w=(92+Math.random()*18)*U;
+    if(R.skips>=60&&r<.1+.3*lv&&pk<.16&&spawnX>safe){
+      const w=(92+Math.random()*18)*U;spawnX=Math.max(spawnX,safe+24*U*ma()*1.3);
       items.push({k:'boat',x:spawnX+w/2,w,hh:13*U,cx:-w*.1,cw:26*U,ch:(29+Math.random()*3)*U,fx:w*.3,fh:31*U,vx:-24*U,on:1,ph:Math.random()*TAU});
       spawnX+=w+(560-160*lv)*U;
-    }else if(R.skips>=40&&r<.1+.3*lv&&pk<.4&&spawnX>safe+95*U*ma()*1.3){
+    }else if(R.skips>=40&&r<.1+.3*lv&&pk<.4&&spawnX>safe){
+      spawnX=Math.max(spawnX,safe+95*U*ma()*1.3);
       items.push({k:'wave',x:spawnX,w:(70+Math.random()*16)*U,h:(26+10*lv+Math.random()*6)*U,vx:-95*U,on:1,ph:Math.random()*TAU});
       spawnX+=(600-170*lv)*U;
     }else if(R.skips>=6&&r<.1+.3*lv&&spawnX>safe){
@@ -760,6 +765,7 @@ function update(dt){
       if(d<300*U&&d>1){const sp=(240+700*(1-d/(300*U)))*U*dt;it.x+=dx/d*Math.min(d,sp+R.vx*dt*(dx>0?1:0));it.y+=dy/d*Math.min(d,sp);it.ph=0;it.mg=1}}}if(R.inv>0)R.inv-=dt;if(R.safeT>0)R.safeT-=dt;if(R.raftT>0)R.raftT-=dt;
     for(const it of items){
       if(it.vx)it.x+=it.vx*dt;
+      if(it.home&&it.on&&R.phase==='air'){const dx=it.x-R.wx;if(dx>0&&dx<170*U)it.y+=(R.y-it.y)*Math.min(1,dt*3)}
       if(!it.on||mode!=='play')continue;
       if(SOLID[it.k]){
         if(!R.auto&&!(R.inv>0)&&!(R.safeT>0)&&R.phase!=='fly'&&hitObs(it,it.x,R.wx,R.y,R.vy<0&&R.phase==='air'))fail(it.k,it);
@@ -1115,7 +1121,12 @@ function draw(T){
   ctx.globalAlpha=1;
   if(R){
     ctx.save();ctx.translate(-camX,0);
-    for(const it of items){if(it.k==='rock')drawRock(it);else if(it.k==='raft')drawRaft(it,T);else if(it.k==='boat')drawBoat(it,T,night);else if(it.k==='wave')drawWave(it,T)}
+    for(const it of items){
+      if(it.k==='raft'){drawRaft(it,T);continue}
+      if(!SOLID[it.k])continue;const gk=goneK(it);if(gk>=1)continue;
+      if(gk>0){ctx.save();ctx.beginPath();ctx.rect(it.x-200*U,-1e4,400*U,1e4+WY+2*U);ctx.clip();ctx.globalAlpha=1-gk*.6;ctx.translate(0,gk*gk*((it.ch||it.h||30*U)+8*U))}
+      if(it.k==='rock')drawRock(it);else if(it.k==='boat')drawBoat(it,T,night);else drawWave(it,T);
+      if(gk>0){ctx.restore();ctx.globalAlpha=1}}
     if(S.bestX>0&&mode!=='menu'){const bx=S.bestX*U;if(bx-camX>-40&&bx-camX<W+40)drawBuoy(bx,T)}
     if(KID.x-camX>-120*U&&KID.x-camX<W+60*U){drawPier();drawKid()}
     ctx.restore();
@@ -1154,7 +1165,7 @@ function draw(T){
     }
     if(R.y>WY-8*U&&R.alpha>0){ctx.fillStyle=watC();ctx.globalAlpha=.75;ctx.fillRect(px-26*U,WY+1*U,52*U,34*U);ctx.globalAlpha=1}
     ctx.save();ctx.translate(-camX,0);
-    for(const it of items){if(!it.on)continue;if(it.k==='birds')drawBirds(it,T);else if(it.k==='pow')drawPow(it,T);else if(it.k==='box')drawBox(it,T);else if(it.k==='coin')drawCoin(it,T);else if(it.k==='fly'){const gy=it.y+Math.sin(T*3+it.ph)*3*U;xpGem(it.x,gy,10.5*U*(.9+.1*Math.sin(T*5+it.ph*3)),Math.sin(T*1.6+it.ph)*.25,night);const gl=(T*.7+it.ph*.37)%1.6;if(gl<.32){const k=Math.sin(gl/.32*Math.PI);ctx.fillStyle='#ffffff';ctx.globalAlpha=k;star4(it.x+5*U,gy-6*U,(2+5*k)*U);ctx.globalAlpha=1}}}
+    for(const it of items){if(it.k==='birds'&&!it.on){const gk=goneK(it);if(gk<1){ctx.save();ctx.globalAlpha=1-gk;ctx.translate(gk*30*U,-gk*gk*80*U);drawBirds(it,T);ctx.restore();ctx.globalAlpha=1}continue}if(!it.on)continue;if(it.k==='birds')drawBirds(it,T);else if(it.k==='pow')drawPow(it,T);else if(it.k==='box')drawBox(it,T);else if(it.k==='coin')drawCoin(it,T);else if(it.k==='fly'){const gy=it.y+Math.sin(T*3+it.ph)*3*U;xpGem(it.x,gy,10.5*U*(.9+.1*Math.sin(T*5+it.ph*3)),Math.sin(T*1.6+it.ph)*.25,night);const gl=(T*.7+it.ph*.37)%1.6;if(gl<.32){const k=Math.sin(gl/.32*Math.PI);ctx.fillStyle='#ffffff';ctx.globalAlpha=k;star4(it.x+5*U,gy-6*U,(2+5*k)*U);ctx.globalAlpha=1}}}
     ctx.globalCompositeOperation='lighter';
     for(const p of parts){if(!p.add)continue;ctx.globalAlpha=Math.max(0,p.l/p.ml);ctx.fillStyle=p.c;circle(p.x,p.y,p.s)}
     ctx.globalCompositeOperation='source-over';
