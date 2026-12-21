@@ -770,7 +770,7 @@ function update(dt){
           if(it.on&&mode==='play'){if(md<(it.md??1e9))it.md=md;if(!it.nm&&R.wx>it.x+it.n*26*U+12*U){it.nm=1;if(it.md<38*U)nearMiss(R.wx,R.y)}}}
       }else{
         const d=Math.hypot(it.x-R.wx,it.y-R.y);
-        if(it.k==='fly'&&d<24*U){it.on=0;xpAdd(2*(R.x2>0?2:1)*(SKINS[S.skin].gold?2:1));sfx.fly();burst(it.x,it.y,5,['#e8fdff','#5fd8ff'],.4,.7,0,1);flyTo('xp',it.x,it.y)}
+        if(it.k==='fly'&&d<28*U){it.on=0;xpAdd(2*(R.x2>0?2:1)*(SKINS[S.skin].gold?2:1));sfx.fly();burst(it.x,it.y,5,['#e8fdff','#5fd8ff'],.4,.7,0,1);flyTo('xp',it.x,it.y)}
         else if(it.k==='pow'&&d<(it.still?40:30)*U){it.on=0;grab(it.p,it.x,it.y)}
         else if(it.k==='box'&&d<(it.still?42:32)*U){it.on=0;openBox(it)}
         else if(it.k==='coin'&&d<26*U){it.on=0;S.coins++;R.coins++;save();sfx.coin();buzz(12);burst(it.x,it.y,12,['#ffd23f','#fff6c8'],.7,.9,0,1);flyTo('coin',it.x,it.y)}
@@ -1055,7 +1055,6 @@ function powIcon(p,r,T){ // drawn at the origin, about 2r tall
 function drawPow(it,T){
   const c=POW[it.p].c,s=U,y=it.y+(it.still?0:Math.sin(T*2.5+it.ph)*4*U);
   ctx.save();ctx.translate(it.x,y);
-  const g=ctx.createRadialGradient(0,0,0,0,0,30*s);g.addColorStop(0,c+'66');g.addColorStop(1,c+'00');ctx.fillStyle=g;circle(0,0,30*s);
   ctx.fillStyle='#ffffff';for(let k=0;k<3;k++){const a=T*1.8+k*TAU/3+it.ph,tw=.5+.5*Math.sin(T*6+k*2);ctx.globalAlpha=.85*tw;star4(Math.cos(a)*21*s,Math.sin(a)*12*s,(1.6+tw*1.6)*s)}
   ctx.globalAlpha=1;ctx.rotate(Math.sin(T*2+it.ph)*.08);ctx.scale(1+.05*Math.sin(T*5),1+.05*Math.sin(T*5));powIcon(it.p,12*s,T);
   ctx.restore();
@@ -1065,7 +1064,7 @@ function star4(x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.25,y-r*.
 function drawBox(it,T){
   const s=U,y=it.y+(it.still?0:Math.sin(T*2.3+it.ph)*4*U),w=21*s;
   ctx.save();ctx.translate(it.x,y);
-  const g=ctx.createRadialGradient(0,0,0,0,0,34*s);g.addColorStop(0,'rgba(214,120,255,.45)');g.addColorStop(1,'rgba(214,120,255,0)');ctx.fillStyle=g;circle(0,0,34*s);
+  const g=ctx.createRadialGradient(0,0,0,0,0,34*s);g.addColorStop(0,'rgba(214,120,255,.18)');g.addColorStop(1,'rgba(214,120,255,0)');ctx.fillStyle=g;circle(0,0,30*s);
   ctx.fillStyle='#fff2b0';for(let k=0;k<4;k++){const a=-T*1.5+k*TAU/4+it.ph,tw=.5+.5*Math.sin(T*7+k);ctx.globalAlpha=.9*tw;star4(Math.cos(a)*24*s,Math.sin(a)*15*s,(1.5+tw*1.8)*s)}
   ctx.globalAlpha=1;ctx.rotate(Math.sin(T*3.2+it.ph)*.12);
   ctx.lineJoin='round';const O='#2a0d3d';
@@ -1155,7 +1154,7 @@ function draw(T){
     }
     if(R.y>WY-8*U&&R.alpha>0){ctx.fillStyle=watC();ctx.globalAlpha=.75;ctx.fillRect(px-26*U,WY+1*U,52*U,34*U);ctx.globalAlpha=1}
     ctx.save();ctx.translate(-camX,0);
-    for(const it of items){if(!it.on)continue;if(it.k==='birds')drawBirds(it,T);else if(it.k==='pow')drawPow(it,T);else if(it.k==='box')drawBox(it,T);else if(it.k==='coin')drawCoin(it,T);else if(it.k==='fly')xpGem(it.x,it.y+Math.sin(T*3+it.ph)*2.5*U,7.6*U*(.92+.08*Math.sin(T*6+it.ph*3)),Math.sin(T*1.6+it.ph)*.25,night)}
+    for(const it of items){if(!it.on)continue;if(it.k==='birds')drawBirds(it,T);else if(it.k==='pow')drawPow(it,T);else if(it.k==='box')drawBox(it,T);else if(it.k==='coin')drawCoin(it,T);else if(it.k==='fly'){const gy=it.y+Math.sin(T*3+it.ph)*3*U;xpGem(it.x,gy,10.5*U*(.9+.1*Math.sin(T*5+it.ph*3)),Math.sin(T*1.6+it.ph)*.25,night);const gl=(T*.7+it.ph*.37)%1.6;if(gl<.32){const k=Math.sin(gl/.32*Math.PI);ctx.fillStyle='#ffffff';ctx.globalAlpha=k;star4(it.x+5*U,gy-6*U,(2+5*k)*U);ctx.globalAlpha=1}}}
     ctx.globalCompositeOperation='lighter';
     for(const p of parts){if(!p.add)continue;ctx.globalAlpha=Math.max(0,p.l/p.ml);ctx.fillStyle=p.c;circle(p.x,p.y,p.s)}
     ctx.globalCompositeOperation='source-over';
@@ -1197,7 +1196,7 @@ function drawFly(){
     const e=t*t*(3-2*t),cx=f.x+(f.tx-f.x)*.2,cy=Math.min(f.y,f.ty)-70*U,u=1-e;
     const x=u*u*f.x+2*u*e*cx+e*e*f.tx,y=u*u*f.y+2*u*e*cy+e*e*f.ty,sc=1-.5*e;
     ctx.globalAlpha=1;
-    if(f.k==='coin')coinFace(x,y,10*U*sc,0,0);else xpGem(x,y,7.6*U*sc,t*4,0);
+    if(f.k==='coin')coinFace(x,y,10*U*sc,0,0);else xpGem(x,y,10*U*sc,t*4,0);
   }
 }
 
