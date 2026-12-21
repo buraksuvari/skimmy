@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <canvas id="c" aria-label="Game: tap when the stone touches the water, hold to skip higher"></canvas>
 <header id="hud" class="hide">
   <div class="lt"><div class="r1"><span class="lv"><span id="lvn">LV 1</span><u><i id="lvb"></i></u></span><span class="sv cn" aria-label="Coins"><i></i><span id="hc">0</span></span></div><span id="hb" class="hb">BEST 0</span><span id="hj" class="hj"></span></div>
-  <div class="mid"><b id="hn">0</b><small id="hsk">skips</small></div>
+  <div class="mid"><b id="hn">0</b></div>
   <div class="rt">
     <button id="snd" class="ib" aria-label="Ses" aria-pressed="true"></button>
     <button id="mnu" class="ib" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
@@ -126,7 +126,7 @@ h2{font-size:clamp(44px,12vw,64px)}
 
 <section id="over" class="ov hide" aria-live="polite">
   <h2 id="ot">SPLASH</h2>
-  <div class="score"><b id="osn">0</b><small data-t="lbl_skips">SKIPS</small></div>
+  <div class="score"><b id="osn">0</b></div>
   <p id="os" class="sub"></p>
   <div id="ochips" class="chips2"></div>
   <p id="ounl" class="unl hide"></p>
@@ -487,7 +487,7 @@ function levelUp(L){
 function applyPend(){if(S.pendSkin>=0){S.skin=S.pendSkin;S.pendSkin=-1}if(S.pendLoc>=0){S.loc=S.pendLoc;S.pendLoc=-1;cssKey='';applyDay()}}
 function applyLang(){
   root.lang=S.lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  $('play').textContent=t('throw');$('hsk').textContent=t('skips');$('ob1').textContent=t('again');$('ob2').textContent=t('share');$('ob3').textContent=t('menu');
+  $('play').textContent=t('throw');$('ob1').textContent=t('again');$('ob2').textContent=t('share');$('ob3').textContent=t('menu');
   $('lang').innerHTML=S.lang==='en'?'<b>EN</b> <span>· TR</span>':'<span>EN ·</span> <b>TR</b>';
   menuText();hudLv();
 }
